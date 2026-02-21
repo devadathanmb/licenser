@@ -1,0 +1,66 @@
+package cmd
+
+import (
+	"fmt"
+
+	"github.com/devadathanmb/licenser-cli/internal/ui"
+	"github.com/spf13/cobra"
+)
+
+var searchCmd = &cobra.Command{
+	Use:   "search",
+	Short: "Search licenses by criteria",
+	Example: `  licenser search --permits commercial-use
+  licenser search --permits patent-use --no-requires disclose-source
+  licenser search --forbids trademark-use --json`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		permits, _ := cmd.Flags().GetStringSlice("permits")
+		requires, _ := cmd.Flags().GetStringSlice("requires")
+		forbids, _ := cmd.Flags().GetStringSlice("forbids")
+		noRequires, _ := cmd.Flags().GetStringSlice("no-requires")
+
+		results := store.Search(permits, requires, forbids, noRequires)
+
+		if len(results) == 0 {
+			fmt.Fprintln(cmd.ErrOrStderr(), "No licenses match your criteria.")
+			return nil
+		}
+
+		jsonFlag, _ := cmd.Flags().GetBool("json")
+		if jsonFlag {
+			type entry struct {
+				SPDXID      string `json:"spdx_id"`
+				Title       string `json:"title"`
+				Description string `json:"description"`
+			}
+			entries := make([]entry, len(results))
+			for i, l := range results {
+				entries[i] = entry{
+					SPDXID:      l.SPDXID,
+					Title:       l.Title,
+					Description: l.Description,
+				}
+			}
+			return ui.PrintJSON(cmd.OutOrStdout(), entries)
+		}
+
+		w := cmd.OutOrStdout()
+		fmt.Fprintf(w, "Found %d license(s):\n\n", len(results))
+		for _, l := range results {
+			fmt.Fprintf(w, "%-20s %s\n",
+				ui.BoldStyle.Render(l.SPDXID),
+				ui.FaintStyle.Render(l.Description),
+			)
+		}
+		return nil
+	},
+}
+
+func init() {
+	searchCmd.Flags().StringSlice("permits", nil, "Filter by permission tag (e.g., commercial-use, patent-use)")
+	searchCmd.Flags().StringSlice("requires", nil, "Filter by condition tag (e.g., disclose-source, same-license)")
+	searchCmd.Flags().StringSlice("forbids", nil, "Filter by limitation tag (e.g., trademark-use)")
+	searchCmd.Flags().StringSlice("no-requires", nil, "Exclude licenses with this condition tag")
+	searchCmd.Flags().Bool("json", false, "Output as JSON")
+	rootCmd.AddCommand(searchCmd)
+}

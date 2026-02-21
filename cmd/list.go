@@ -1,0 +1,50 @@
+package cmd
+
+import (
+	"fmt"
+
+	"github.com/devadathanmb/licenser-cli/internal/ui"
+	"github.com/spf13/cobra"
+)
+
+var listCmd = &cobra.Command{
+	Use:   "list",
+	Short: "List all available licenses",
+	Example: `  licenser list
+  licenser list --json`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		licenses := store.VisibleLicenses()
+
+		jsonFlag, _ := cmd.Flags().GetBool("json")
+		if jsonFlag {
+			type entry struct {
+				SPDXID      string `json:"spdx_id"`
+				Title       string `json:"title"`
+				Description string `json:"description"`
+			}
+			entries := make([]entry, len(licenses))
+			for i, l := range licenses {
+				entries[i] = entry{
+					SPDXID:      l.SPDXID,
+					Title:       l.Title,
+					Description: l.Description,
+				}
+			}
+			return ui.PrintJSON(cmd.OutOrStdout(), entries)
+		}
+
+		w := cmd.OutOrStdout()
+		for _, l := range licenses {
+			fmt.Fprintf(w, "%-20s %s\n",
+				ui.BoldStyle.Render(l.SPDXID),
+				ui.FaintStyle.Render(l.Description),
+			)
+		}
+		return nil
+	},
+}
+
+func init() {
+	listCmd.Flags().Bool("json", false, "Output as JSON")
+	rootCmd.AddCommand(listCmd)
+}
