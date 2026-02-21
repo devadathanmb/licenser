@@ -1,29 +1,25 @@
 # licenser
 
-`licenser` is a Go CLI for choosing and generating software license files using data from [choosealicense.com](https://choosealicense.com).
+A CLI for choosing and generating software license files. Uses data from [choosealicense.com](https://choosealicense.com).
 
-## Why this exists
+## Why
 
-I built this because my usual flow was repetitive:
+My usual flow was tedious:
 
-- open choosealicense.com
-- find the license text manually
-- `wget` or copy it into my repo
-- edit placeholders by hand
+1. Open choosealicense.com
+2. Find the license I want
+3. `wget` it or copy-paste into the repo
+4. Edit placeholders by hand
 
-I also found an existing CLI ([choosealicense-cli](https://github.com/lord63/choosealicense-cli)), but it looked unmaintained and did not cover the features I wanted. So I wrote this tool.
+There's an existing CLI ([choosealicense-cli](https://github.com/lord63/choosealicense-cli)) but it looked unmaintained and was missing features I wanted. So I wrote this.
 
-## What it does
+## Demo
 
-- list and search licenses by permissions, conditions, and limitations
-- show detailed metadata for a specific license
-- compare 2 or 3 licenses side by side
-- generate a `LICENSE` file with placeholder substitution
-- run an interactive wizard when you execute `licenser` with no arguments in a TTY
+[![asciicast](https://asciinema.org/a/791880.svg)](https://asciinema.org/a/791880)
 
 ## Install
 
-Prerequisite: Go `1.25+`.
+Requires Go `1.25+`.
 
 ```bash
 go install github.com/devadathanmb/licenser-cli@latest
@@ -36,58 +32,66 @@ make build
 ./licenser --help
 ```
 
-## Typical workflow
+## Usage
+
+Running `licenser` with no arguments in a TTY launches an interactive wizard.
+
+For non-interactive use:
 
 ```bash
-# refresh local license data
-licenser update
-
-# find candidates
+# list all available licenses
 licenser list
 
-# inspect details
+# show details for a specific license
 licenser info mit
 
-# narrow by rules
+# search by rules (permissions, conditions, limitations)
 licenser search --permits patent-use --no-requires disclose-source
 
-# compare options
+# compare licenses side by side (2 or 3)
 licenser compare mit apache-2.0
 
-# generate LICENSE file
-# author/email/year/project are auto-detected when available, and flags override them
+# generate a LICENSE file
+# author, email, year, and project are auto-detected from git config when available
 licenser generate mit --author "Jane Doe" --year 2026
-```
 
-Run `licenser` (no subcommand) to use the interactive flow.
+# refresh local license data
+licenser update
+```
 
 ## Commands
 
-- `licenser list [--json]`
-- `licenser info <license> [--json]`
-- `licenser search [--permits tag] [--requires tag] [--forbids tag] [--no-requires tag] [--json]`
-- `licenser compare <license1> <license2> [license3] [--json]`
-- `licenser generate <license> [--author] [--email] [--year] [--project] [-o|--output] [--stdout] [-f|--force]`
-- `licenser update`
-- `licenser completion <bash|zsh|fish|powershell>`
+| Command | Description |
+|---|---|
+| `list` | List all available licenses |
+| `info <license>` | Show metadata and text for a license |
+| `search` | Filter licenses by permissions / conditions / limitations |
+| `compare <l1> <l2> [l3]` | Side-by-side comparison of 2 or 3 licenses |
+| `generate <license>` | Write a `LICENSE` file with placeholders filled in |
+| `update` | Refresh cached license data |
+| `completion` | Generate shell completion scripts |
 
 `list`, `info`, `search`, and `compare` support `--json` for scripting.
+
+**`generate` flags:** `--author`, `--email`, `--year`, `--project`, `-o/--output`, `--stdout`, `-f/--force`
+
+**`search` flags:** `--permits`, `--requires`, `--forbids`, `--no-requires`
 
 ## Development
 
 ```bash
-make build  # Build the local binary as ./licenser
-make test   # Run all tests with race detection
-make fmt    # Check whether Go files are gofmt -s formatted
-make vet    # Run go vet checks
-make lint   # Run fmt + vet + golangci-lint (if installed)
+make build   # build binary → ./licenser
+make test    # run all tests with race detection
+make fmt     # check formatting (gofmt -s)
+make vet     # run go vet
+make lint    # fmt + vet + golangci-lint (if installed)
 ```
 
 ## Credits
 
-- Inspired by [choosealicense-cli](https://github.com/lord63/choosealicense-cli) by `lord63`.
-- License metadata and texts come from [choosealicense.com](https://github.com/github/choosealicense.com).
+- License metadata and texts from [choosealicense.com](https://github.com/github/choosealicense.com)
+- Inspired by [choosealicense-cli](https://github.com/lord63/choosealicense-cli) by [@lord63](https://github.com/lord63)
 
-## Notes
+---
 
-- This tool helps automate common license selection and file generation steps, but it is not legal advice.
+> Not legal advice. Yes, this repo's own LICENSE was generated using this tool.
