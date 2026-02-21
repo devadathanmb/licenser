@@ -27,17 +27,10 @@ func Recommend(store *license.Store, answers Answers) []license.License {
 
 	results := store.Search(permits, requires, nil, noRequires)
 
-	// Filter to only visible licenses
-	var visible []license.License
-	for _, l := range results {
-		if !l.Hidden {
-			visible = append(visible, l)
-		}
-	}
-
-	if len(visible) == 0 {
+	// If no licenses match the criteria, return the featured licenses as a fallback.
+	if len(results) == 0 {
 		return store.FeaturedLicenses()
 	}
 
-	return visible
+	return results
 }
