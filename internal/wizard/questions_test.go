@@ -118,3 +118,42 @@ func TestRecommend_NoPreferences(t *testing.T) {
 		t.Fatal("expected results even with no preferences")
 	}
 }
+
+func TestTruncate(t *testing.T) {
+	tests := []struct {
+		name string
+		s    string
+		max  int
+		want string
+	}{
+		{"short string", "hello", 10, "hello"},
+		{"exact length", "hello", 5, "hello"},
+		{"long string", "hello world this is long", 10, "hello w..."},
+		{"with newlines", "line1\nline2", 20, "line1 line2"},
+		{"empty string", "", 10, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := truncate(tt.s, tt.max)
+			if got != tt.want {
+				t.Errorf("truncate(%q, %d) = %q, want %q", tt.s, tt.max, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRuleLabelFor(t *testing.T) {
+	store := loadTestStore(t)
+
+	// Known tag should return label
+	label := ruleLabelFor("commercial-use", store.Rules.Permissions)
+	if label == "" || label == "commercial-use" {
+		t.Errorf("expected human-readable label for commercial-use, got %q", label)
+	}
+
+	// Unknown tag should return the tag itself
+	label = ruleLabelFor("nonexistent-tag", store.Rules.Permissions)
+	if label != "nonexistent-tag" {
+		t.Errorf("expected tag fallback for unknown tag, got %q", label)
+	}
+}

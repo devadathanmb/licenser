@@ -156,6 +156,190 @@ func TestLicenseCount(t *testing.T) {
 	}
 }
 
+func TestEnsureData_FreshCache(t *testing.T) {
+	// Point XDG_DATA_HOME at a temp dir with pre-populated data
+	tmpDir := t.TempDir()
+	licenserDir := filepath.Join(tmpDir, AppDataDirName)
+	os.MkdirAll(licenserDir, 0o755)
+
+	os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644)
+	m := meta{FetchedAt: time.Now()}
+	data, _ := json.Marshal(m)
+	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+
+	t.Setenv("XDG_DATA_HOME", tmpDir)
+
+	dir, err := EnsureData(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if dir != licenserDir {
+		t.Errorf("dir = %q, want %q", dir, licenserDir)
+	}
+}
+
+func TestEnsureData_StaleWithFetchFailure(t *testing.T) {
+	// Pre-populate stale data, point to a bad URL → should fall back to stale data
+	tmpDir := t.TempDir()
+	licenserDir := filepath.Join(tmpDir, AppDataDirName)
+	os.MkdirAll(licenserDir, 0o755)
+
+	os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644)
+	m := meta{FetchedAt: time.Now().Add(-31 * 24 * time.Hour)}
+	data, _ := json.Marshal(m)
+	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+
+	t.Setenv("XDG_DATA_HOME", tmpDir)
+
+	// Point to a server that always fails
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	origURL := tarballURL
+	setTarballURL(srv.URL)
+	defer setTarballURL(origURL)
+
+	dir, err := EnsureData(context.Background())
+	if err != nil {
+		t.Fatalf("expected fallback to stale data, got error: %v", err)
+	}
+	if dir != licenserDir {
+		t.Errorf("dir = %q, want %q", dir, licenserDir)
+	}
+}
+
+func TestEnsureData_NoCacheAndFetchFailure(t *testing.T) {
+	// Empty cache dir, bad URL → should return error
+	tmpDir := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", tmpDir)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	origURL := tarballURL
+	setTarballURL(srv.URL)
+	defer setTarballURL(origURL)
+
+	_, err := EnsureData(context.Background())
+	if err == nil {
+		t.Fatal("expected error when no cache and fetch fails")
+	}
+}
+
+func TestEnsureData_StaleTriggersRefresh(t *testing.T) {
+	tmpDir := t.TempDir()
+	licenserDir := filepath.Join(tmpDir, AppDataDirName)
+	os.MkdirAll(licenserDir, 0o755)
+
+	// Write stale meta + old data
+	os.WriteFile(filepath.Join(licenserDir, "old.txt"), []byte("---\ntitle: Old\n---\nold"), 0o644)
+	m := meta{FetchedAt: time.Now().Add(-31 * 24 * time.Hour)}
+	data, _ := json.Marshal(m)
+	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+
+	t.Setenv("XDG_DATA_HOME", tmpDir)
+
+	// Serve a fresh tarball
+	tarball := buildTestTarball(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/gzip")
+		w.Write(tarball)
+	}))
+	defer srv.Close()
+	origURL := tarballURL
+	setTarballURL(srv.URL)
+	defer setTarballURL(origURL)
+
+	dir, err := EnsureData(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	// Should now have fresh meta
+	if IsStale(dir) {
+		t.Error("expected not stale after refresh")
+	}
+
+	// Should have new data
+	if _, err := os.Stat(filepath.Join(dir, "mit.txt")); err != nil {
+		t.Error("expected mit.txt after refresh")
+	}
+}
+
+func TestHasData_EmptyDir(t *testing.T) {
+	dir := t.TempDir()
+	if hasData(dir) {
+		t.Error("expected no data in empty dir")
+	}
+}
+
+func TestHasData_NonExistentDir(t *testing.T) {
+	if hasData("/nonexistent/path/that/does/not/exist") {
+		t.Error("expected no data for nonexistent dir")
+	}
+}
+
+func TestHasData_OnlyNonTxtFiles(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "rules.yml"), []byte("x"), 0o644)
+	os.WriteFile(filepath.Join(dir, metaFile), []byte("x"), 0o644)
+	if hasData(dir) {
+		t.Error("expected no data when only non-.txt files exist")
+	}
+}
+
+func TestLicenseCount_EmptyDir(t *testing.T) {
+	dir := t.TempDir()
+	if count := LicenseCount(dir); count != 0 {
+		t.Errorf("count = %d, want 0", count)
+	}
+}
+
+func TestLicenseCount_NonExistentDir(t *testing.T) {
+	if count := LicenseCount("/nonexistent"); count != 0 {
+		t.Errorf("count = %d, want 0", count)
+	}
+}
+
+func TestIsLicenseFile(t *testing.T) {
+	tests := []struct {
+		path string
+		want bool
+	}{
+		{"github-abc123/_licenses/mit.txt", true},
+		{"github-abc123/_licenses/apache-2.0.txt", true},
+		{"github-abc123/_data/rules.yml", false},
+		{"mit.txt", false},
+		{"_licenses/mit.txt", true},
+		{"github-abc123/_licenses/README.md", false},
+	}
+	for _, tt := range tests {
+		if got := isLicenseFile(tt.path); got != tt.want {
+			t.Errorf("isLicenseFile(%q) = %v, want %v", tt.path, got, tt.want)
+		}
+	}
+}
+
+func TestIsRulesFile(t *testing.T) {
+	tests := []struct {
+		path string
+		want bool
+	}{
+		{"github-abc123/_data/rules.yml", true},
+		{"github-abc123/_licenses/mit.txt", false},
+		{"rules.yml", false},
+		{"_data/rules.yml", true},
+		{"github-abc123/_data/other.yml", false},
+	}
+	for _, tt := range tests {
+		if got := isRulesFile(tt.path); got != tt.want {
+			t.Errorf("isRulesFile(%q) = %v, want %v", tt.path, got, tt.want)
+		}
+	}
+}
+
 func buildTestTarball(t *testing.T) []byte {
 	t.Helper()
 	var buf bytes.Buffer

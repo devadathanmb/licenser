@@ -47,6 +47,13 @@ go test -run TestInfoCommand ./. # Run a single integration test
 
 **Test fixtures** in `testdata/licenses/` are real files from choosealicense.com (MIT, Apache-2.0, GPL-3.0 + rules.yml). Integration tests copy these into a temp dir and set `XDG_DATA_HOME` to point at it.
 
+### Coverage Caveats (Do Not Chase Blindly)
+
+- `main`/`cmd` can appear under-covered in package-level reports because Go coverage is package-scoped. Cross-package integration tests in `integration_test.go` still exercise command behavior end-to-end.
+- `internal/wizard` interactive paths (`Run`, `askQuestions`, `pickLicense`, `browseLicenses`) depend on real TTY interaction via `huh.Form.Run()` and are not practical to unit test without heavy mocking/shims.
+- `internal/cache.DataDir` has OS-specific branches (`runtime.GOOS`); only the current OS branch is reachable in normal local runs.
+- Some `internal/cache` error paths (corrupt gzip/tar stream, low-level file write failures) are intentionally hard to hit without invasive I/O fault injection. Avoid overengineering tests solely to force these branches.
+
 ## Conventions
 
 - Commands write user-facing output to `cmd.OutOrStdout()`, status/hints to `cmd.ErrOrStderr()` — this keeps `--json` and piped output clean.

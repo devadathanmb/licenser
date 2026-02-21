@@ -36,11 +36,61 @@ func TestDetect_Email(t *testing.T) {
 	_ = info.Email
 }
 
-func TestDetectAuthor_FallbackToEnv(t *testing.T) {
+func TestDetectAuthor_FallbackToUSER(t *testing.T) {
 	t.Setenv("USER", "testuser")
-	// Can't easily mock git, but we can verify the function doesn't panic
 	author := detectAuthor()
 	if author == "" {
 		t.Error("expected non-empty author from USER env var fallback")
+	}
+}
+
+func TestDetectAuthor_FallbackToUSERNAME(t *testing.T) {
+	// Unset USER to force USERNAME fallback
+	t.Setenv("USER", "")
+	t.Setenv("USERNAME", "winuser")
+	// Set GIT_CONFIG_NOSYSTEM and HOME to prevent git config from returning a value
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+	t.Setenv("HOME", t.TempDir())
+	author := detectAuthor()
+	if author != "winuser" {
+		t.Errorf("expected 'winuser' from USERNAME fallback, got %q", author)
+	}
+}
+
+func TestDetectAuthor_NoSourceReturnsEmpty(t *testing.T) {
+	t.Setenv("USER", "")
+	t.Setenv("USERNAME", "")
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+	t.Setenv("HOME", t.TempDir())
+	author := detectAuthor()
+	if author != "" {
+		t.Errorf("expected empty author when no sources available, got %q", author)
+	}
+}
+
+func TestDetectEmail(t *testing.T) {
+	// detectEmail just calls gitConfig("user.email") — verify it doesn't panic
+	email := detectEmail()
+	_ = email // may or may not be set
+}
+
+func TestDetectProjectName(t *testing.T) {
+	name := detectProjectName()
+	if name == "" {
+		t.Error("expected non-empty project name from cwd")
+	}
+	// Should be the basename of the current directory
+	if name == "/" || name == "." {
+		t.Errorf("unexpected project name %q", name)
+	}
+}
+
+func TestGitConfig_InvalidKey(t *testing.T) {
+	// An invalid git config key should return empty, not panic
+	result := gitConfig("nonexistent.key.that.does.not.exist")
+	if result != "" {
+		t.Errorf("expected empty for nonexistent git config key, got %q", result)
 	}
 }
