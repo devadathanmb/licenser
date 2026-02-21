@@ -9,11 +9,14 @@ import (
 )
 
 // License represents a software license parsed from a choosealicense.com .txt file.
+// Featured licenses are highlighted in recommendations. Hidden licenses are included
+// for completeness but not shown in UI lists (e.g., niche or deprecated licenses).
+// See: https://github.com/github/choosealicense.com#optional-fields
 type License struct {
 	Title       string            `yaml:"title"`
 	SPDXID      string            `yaml:"spdx-id"`
-	Featured    bool              `yaml:"featured"`
-	Hidden      bool              `yaml:"hidden"`
+	Featured    bool              `yaml:"featured"` // Shown prominently on home page
+	Hidden      bool              `yaml:"hidden"`   // Excluded from UI lists and recommendations (default: true)
 	Description string            `yaml:"description"`
 	How         string            `yaml:"how"`
 	Note        string            `yaml:"note,omitempty"`

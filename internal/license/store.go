@@ -77,6 +77,7 @@ func (s *Store) FindLicense(query string) *License {
 }
 
 // VisibleLicenses returns all licenses where Hidden is false.
+// These are licenses notable or popular enough to display in UI lists.
 func (s *Store) VisibleLicenses() []License {
 	var out []License
 	for _, l := range s.Licenses {
@@ -88,6 +89,7 @@ func (s *Store) VisibleLicenses() []License {
 }
 
 // FeaturedLicenses returns all licenses where Featured is true.
+// Featured licenses are highlighted prominently (e.g., on the home page).
 func (s *Store) FeaturedLicenses() []License {
 	var out []License
 	for _, l := range s.Licenses {
@@ -98,13 +100,15 @@ func (s *Store) FeaturedLicenses() []License {
 	return out
 }
 
-// Search filters licenses by rule tags. A license matches if it has all
-// specified permits, requires, and forbids tags, and none of the noRequires tags.
+// Search filters licenses by rule tags, returning only visible (non-hidden) licenses.
+// A license matches if it has all specified permits, requires, and forbids tags,
+// and none of the noRequires tags. Used by the recommendation engine to filter
+// based on user preferences (e.g., patent protection, copyleft conditions).
 func (s *Store) Search(permits, requires, forbids, noRequires []string) []License {
 	var out []License
 	for _, l := range s.Licenses {
 		if l.Hidden {
-			continue
+			continue // Skip hidden licenses
 		}
 		if !containsAll(l.Permissions, permits) {
 			continue
