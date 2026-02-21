@@ -49,7 +49,7 @@ func Run(store *license.Store) error {
 	}
 
 	// Step 5: Collect context and generate
-	return generateFromWizard(store, chosen)
+	return generateFromWizard(chosen)
 }
 
 func askQuestions() (Answers, error) {
@@ -168,7 +168,7 @@ func printSummary(l *license.License, rules license.Rules) {
 	fmt.Println()
 }
 
-func generateFromWizard(store *license.Store, l *license.License) error {
+func generateFromWizard(l *license.License) error {
 	info := appctx.Detect()
 
 	var author, email string
