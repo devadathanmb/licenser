@@ -16,7 +16,9 @@ import (
 )
 
 const (
-	staleDuration     = 30 * 24 * time.Hour
+	// AppDataDirName is the cache directory name under the platform-specific data root.
+	AppDataDirName    = "licenser"
+	maxCacheAgeInDays = 30
 	metaFile          = "cache_meta.json"
 	defaultTarballURL = "https://api.github.com/repos/github/choosealicense.com/tarball/gh-pages"
 )
@@ -35,8 +37,9 @@ type meta struct {
 // DataDir returns the directory where licenser stores cached license data.
 // Uses XDG_DATA_HOME/licenser if set, otherwise platform-specific defaults.
 func DataDir() (string, error) {
+	// Honor XDG_DATA_HOME when set: $XDG_DATA_HOME/licenser
 	if dir := os.Getenv("XDG_DATA_HOME"); dir != "" {
-		return filepath.Join(dir, "licenser"), nil
+		return filepath.Join(dir, AppDataDirName), nil
 	}
 
 	home, err := os.UserHomeDir()
@@ -44,17 +47,25 @@ func DataDir() (string, error) {
 		return "", fmt.Errorf("get home directory: %w", err)
 	}
 
+	var baseDir string
 	switch runtime.GOOS {
+	// For macOS, use ~/Library/Application Support/licenser
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "licenser"), nil
+		baseDir = filepath.Join(home, "Library", "Application Support")
+	// For Windows, use %LOCALAPPDATA%\licenser if available, otherwise fallback to %USERPROFILE%\AppData\Local\licenser
 	case "windows":
+		// Prefer LOCALAPPDATA when available.
 		if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
-			return filepath.Join(dir, "licenser"), nil
+			baseDir = dir
+			break
 		}
-		return filepath.Join(home, "AppData", "Local", "licenser"), nil
+		baseDir = filepath.Join(home, "AppData", "Local")
+	// For Linux and other Unix-like systems, use ~/.local/share/licenser
 	default:
-		return filepath.Join(home, ".local", "share", "licenser"), nil
+		baseDir = filepath.Join(home, ".local", "share")
 	}
+
+	return filepath.Join(baseDir, AppDataDirName), nil
 }
 
 // EnsureData checks if cached data exists and is fresh. If not, it fetches
@@ -86,7 +97,7 @@ func IsStale(dir string) bool {
 	if err != nil {
 		return true
 	}
-	return time.Since(m.FetchedAt) > staleDuration
+	return time.Since(m.FetchedAt) > time.Duration(maxCacheAgeInDays)*24*time.Hour
 }
 
 // FetchLicenses downloads license data from the GitHub choosealicense.com repo.

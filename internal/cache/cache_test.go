@@ -21,8 +21,9 @@ func TestDataDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if dir != "/tmp/test-xdg/licenser" {
-		t.Errorf("dir = %q, want /tmp/test-xdg/licenser", dir)
+	want := filepath.Join("/tmp/test-xdg", AppDataDirName)
+	if dir != want {
+		t.Errorf("dir = %q, want %s", dir, want)
 	}
 }
 

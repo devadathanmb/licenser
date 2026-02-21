@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/devadathanmb/licenser-cli/cmd"
+	"github.com/devadathanmb/licenser-cli/internal/cache"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -20,7 +21,7 @@ func setupTestEnv(t *testing.T) {
 
 	// Create a temp dir that mirrors the cache structure
 	tmpDir := t.TempDir()
-	licenserDir := filepath.Join(tmpDir, "licenser")
+	licenserDir := filepath.Join(tmpDir, cache.AppDataDirName)
 	if err := os.MkdirAll(licenserDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
