@@ -193,7 +193,7 @@ func generateFromWizard(l *license.License) error {
 		"year":     info.Year,
 		"fullname": author,
 		"email":    email,
-		"project":  info.Project,
+		"project":  info.ProjectName,
 	}
 
 	body := license.ReplacePlaceholders(l.Body, vars)

@@ -17,7 +17,7 @@ func TestDetect_Year(t *testing.T) {
 func TestDetect_Project(t *testing.T) {
 	info := Detect()
 	// We're running from the context package dir, so project should be "context"
-	if info.Project == "" {
+	if info.ProjectName == "" {
 		t.Error("expected non-empty project name")
 	}
 }

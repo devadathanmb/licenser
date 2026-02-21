@@ -75,7 +75,7 @@ func buildVars(cmd *cobra.Command, info appctx.Info) map[string]string {
 		"year":     info.Year,
 		"fullname": info.Author,
 		"email":    info.Email,
-		"project":  info.Project,
+		"project":  info.ProjectName,
 	}
 
 	// Flags override auto-detected values

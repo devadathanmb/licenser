@@ -11,22 +11,24 @@ import (
 
 // Info holds auto-detected context for license generation.
 type Info struct {
-	Author  string
-	Email   string
-	Year    string
-	Project string
+	Author      string
+	Email       string
+	Year        string
+	ProjectName string
 }
 
 // Detect resolves context from git config, environment variables, and defaults.
 func Detect() Info {
 	return Info{
-		Author:  detectAuthor(),
-		Email:   detectEmail(),
-		Year:    strconv.Itoa(time.Now().Year()),
-		Project: detectProject(),
+		Author:      detectAuthor(),
+		Email:       detectEmail(),
+		Year:        strconv.Itoa(time.Now().Year()),
+		ProjectName: detectProjectName(),
 	}
 }
 
+// Detect author name
+// Order: gitconfig.username -> $USER -> $USERNAME -> ""
 func detectAuthor() string {
 	if name := gitConfig("user.name"); name != "" {
 		return name
@@ -44,7 +46,7 @@ func detectEmail() string {
 	return gitConfig("user.email")
 }
 
-func detectProject() string {
+func detectProjectName() string {
 	dir, err := os.Getwd()
 	if err != nil {
 		return ""
