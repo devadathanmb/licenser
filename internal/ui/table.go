@@ -1,50 +1,40 @@
 package ui
 
 import (
+	"slices"
+
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/lipgloss/table"
 	"github.com/devadathanmb/licenser-cli/internal/license"
 )
 
-const checkMark = "\u2713"
+const appliesText = "Yes"
 
 // RenderComparisonTable builds a side-by-side comparison table for the given licenses.
 func RenderComparisonTable(licenses []license.License, rules license.Rules) string {
-	headers := []string{"Rule"}
+	headers := []string{"Section", "Rule"}
 	for _, l := range licenses {
 		headers = append(headers, l.SPDXID)
 	}
 
+	// lipgloss/table passes HeaderRow (-1) to StyleFunc for the header and
+	// 0-based indices for data rows, matching the rows slice directly.
+	sections := []struct {
+		name    string
+		rules   []license.Rule
+		tagsFor func(license.License) []string
+	}{
+		{"Permissions", rules.Permissions, func(l license.License) []string { return l.Permissions }},
+		{"Conditions", rules.Conditions, func(l license.License) []string { return l.Conditions }},
+		{"Limitations", rules.Limitations, func(l license.License) []string { return l.Limitations }},
+	}
+
 	var rows [][]string
-
-	// Permissions section
-	rows = append(rows, sectionHeader("Permissions", len(licenses)))
-	for _, rule := range rules.Permissions {
-		row := []string{rule.Label}
-		for _, l := range licenses {
-			row = append(row, hasTag(l.Permissions, rule.Tag))
+	for i, s := range sections {
+		rows = appendSectionRows(rows, s.name, s.rules, licenses, s.tagsFor)
+		if i < len(sections)-1 {
+			rows = append(rows, sectionSeparatorRow(len(licenses)))
 		}
-		rows = append(rows, row)
-	}
-
-	// Conditions section
-	rows = append(rows, sectionHeader("Conditions", len(licenses)))
-	for _, rule := range rules.Conditions {
-		row := []string{rule.Label}
-		for _, l := range licenses {
-			row = append(row, hasTag(l.Conditions, rule.Tag))
-		}
-		rows = append(rows, row)
-	}
-
-	// Limitations section
-	rows = append(rows, sectionHeader("Limitations", len(licenses)))
-	for _, rule := range rules.Limitations {
-		row := []string{rule.Label}
-		for _, l := range licenses {
-			row = append(row, hasTag(l.Limitations, rule.Tag))
-		}
-		rows = append(rows, row)
 	}
 
 	t := table.New().
@@ -59,25 +49,28 @@ func RenderComparisonTable(licenses []license.License, rules license.Rules) stri
 				return base.Bold(true).Foreground(Cyan)
 			}
 
-			// Section header rows
-			if col == 0 && row > 0 && isSectionHeader(rows[row-1]) {
-				return base.Bold(true)
+			// row >= 0 is guaranteed after the HeaderRow early return above.
+
+			if isSectionSeparatorRow(rows[row]) {
+				return base.Foreground(Gray).Faint(true)
 			}
 
-			// Color the checkmarks based on section
-			if col > 0 && row > 0 {
-				cell := rows[row-1][col]
-				if cell == checkMark {
-					section := findSection(rows, row-1)
-					switch section {
-					case "Permissions":
-						return base.Foreground(Green)
-					case "Conditions":
-						return base.Foreground(Yellow)
-					case "Limitations":
-						return base.Foreground(Red)
-					}
-				}
+			section := sectionForRow(rows, row)
+			sectionColor := colorForSection(section)
+
+			// Section labels in the first column.
+			if col == 0 && rows[row][0] != "" {
+				return base.Bold(true).Foreground(sectionColor)
+			}
+
+			// Color rule labels by their section for visual grouping.
+			if col == 1 && rows[row][1] != "" {
+				return base.Foreground(sectionColor)
+			}
+
+			// Emphasize explicit applicability values.
+			if col >= 2 && rows[row][col] == appliesText {
+				return base.Bold(true).Foreground(sectionColor)
 			}
 
 			return base
@@ -86,38 +79,68 @@ func RenderComparisonTable(licenses []license.License, rules license.Rules) stri
 	return t.Render()
 }
 
-func sectionHeader(name string, numLicenses int) []string {
-	row := make([]string, numLicenses+1)
-	row[0] = name
-	return row
+func appendSectionRows(
+	rows [][]string,
+	section string,
+	sectionRules []license.Rule,
+	licenses []license.License,
+	tagsFor func(license.License) []string,
+) [][]string {
+	for i, rule := range sectionRules {
+		sectionName := ""
+		if i == 0 {
+			sectionName = section
+		}
+
+		row := []string{sectionName, "  " + rule.Label}
+		for _, l := range licenses {
+			row = append(row, hasTag(tagsFor(l), rule.Tag))
+		}
+		rows = append(rows, row)
+	}
+
+	return rows
 }
 
-func isSectionHeader(row []string) bool {
-	if len(row) < 2 {
-		return false
-	}
-	for _, cell := range row[1:] {
-		if cell != "" {
-			return false
-		}
-	}
-	return row[0] != ""
+func sectionSeparatorRow(numLicenses int) []string {
+	return make([]string, numLicenses+2)
 }
 
-func hasTag(tags []string, tag string) string {
-	for _, t := range tags {
-		if t == tag {
-			return checkMark
+func isSectionSeparatorRow(row []string) bool {
+	// Data rows always have "  "+label in the Rule column (index 1); separator rows leave it empty.
+	return len(row) > 1 && row[1] == ""
+}
+
+func sectionForRow(rows [][]string, row int) string {
+	if row < 0 || row >= len(rows) {
+		return ""
+	}
+
+	for i := row; i >= 0; i-- {
+		if rows[i][0] != "" {
+			return rows[i][0]
 		}
 	}
+
 	return ""
 }
 
-func findSection(rows [][]string, idx int) string {
-	for i := idx; i >= 0; i-- {
-		if isSectionHeader(rows[i]) {
-			return rows[i][0]
-		}
+func colorForSection(section string) lipgloss.Color {
+	switch section {
+	case "Permissions":
+		return Green
+	case "Conditions":
+		return Yellow
+	case "Limitations":
+		return Red
+	default:
+		return Gray
+	}
+}
+
+func hasTag(tags []string, tag string) string {
+	if slices.Contains(tags, tag) {
+		return appliesText
 	}
 	return ""
 }

@@ -161,6 +161,12 @@ func TestCompareCommand(t *testing.T) {
 	if !strings.Contains(stdout, "Permissions") {
 		t.Error("compare should show Permissions section")
 	}
+	if !strings.Contains(stdout, "Section") {
+		t.Error("compare should include Section column")
+	}
+	if !strings.Contains(stdout, "Yes") {
+		t.Error("compare should include explicit applicability values")
+	}
 }
 
 func TestCompareCommand_ThreeLicenses(t *testing.T) {

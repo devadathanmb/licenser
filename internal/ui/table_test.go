@@ -51,9 +51,15 @@ func TestRenderComparisonTable(t *testing.T) {
 		t.Error("table should contain Limitations section")
 	}
 
-	// Should contain checkmarks
-	if !strings.Contains(result, checkMark) {
-		t.Error("table should contain checkmarks")
+	// Should contain hierarchy headers and explicit applicability values.
+	if !strings.Contains(result, "Section") {
+		t.Error("table should contain Section header")
+	}
+	if !strings.Contains(result, "Rule") {
+		t.Error("table should contain Rule header")
+	}
+	if !strings.Contains(result, "Yes") {
+		t.Error("table should contain explicit applicability values")
 	}
 }
 
