@@ -32,6 +32,7 @@ var searchCmd = &cobra.Command{
 				SPDXID      string `json:"spdx_id"`
 				Title       string `json:"title"`
 				Description string `json:"description"`
+				URL         string `json:"url"`
 			}
 			entries := make([]entry, len(results))
 			for i, l := range results {
@@ -39,6 +40,7 @@ var searchCmd = &cobra.Command{
 					SPDXID:      l.SPDXID,
 					Title:       l.Title,
 					Description: l.Description,
+					URL:         l.URL(),
 				}
 			}
 			return ui.PrintJSON(cmd.OutOrStdout(), entries)

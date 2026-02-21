@@ -23,14 +23,20 @@ var infoCmd = &cobra.Command{
 
 		jsonFlag, _ := cmd.Flags().GetBool("json")
 		if jsonFlag {
-			return ui.PrintJSON(cmd.OutOrStdout(), l)
+			type licenseJSON struct {
+				*license.License
+				URL string `json:"url"`
+			}
+			return ui.PrintJSON(cmd.OutOrStdout(), licenseJSON{License: l, URL: l.URL()})
 		}
 
 		w := cmd.OutOrStdout()
 
-		// Title and SPDX ID
+		// Title, SPDX ID, and choosealicense.com link
 		fmt.Fprintln(w, ui.BoldStyle.Render(l.Title))
-		fmt.Fprintf(w, "SPDX: %s\n\n", ui.CyanStyle.Render(l.SPDXID))
+		fmt.Fprintf(w, "SPDX: %s\n", ui.CyanStyle.Render(l.SPDXID))
+		fmt.Fprintln(w, ui.CyanStyle.Render(l.URL()))
+		fmt.Fprintln(w)
 
 		// Description
 		fmt.Fprintln(w, l.Description)

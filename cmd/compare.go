@@ -27,10 +27,22 @@ var compareCmd = &cobra.Command{
 
 		jsonFlag, _ := cmd.Flags().GetBool("json")
 		if jsonFlag {
-			return ui.PrintJSON(cmd.OutOrStdout(), licenses)
+			type licenseJSON struct {
+				*license.License
+				URL string `json:"url"`
+			}
+			entries := make([]licenseJSON, len(licenses))
+			for i := range licenses {
+				entries[i] = licenseJSON{License: &licenses[i], URL: licenses[i].URL()}
+			}
+			return ui.PrintJSON(cmd.OutOrStdout(), entries)
 		}
 
-		fmt.Fprintln(cmd.OutOrStdout(), ui.RenderComparisonTable(licenses, store.Rules))
+		w := cmd.OutOrStdout()
+		fmt.Fprintln(w, ui.RenderComparisonTable(licenses, store.Rules))
+		for _, l := range licenses {
+			fmt.Fprintf(w, "%s: %s\n", ui.BoldStyle.Render(l.SPDXID), ui.CyanStyle.Render(l.URL()))
+		}
 		return nil
 	},
 }

@@ -144,6 +144,7 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 func printSummary(l *license.License, rules license.Rules) {
 	fmt.Println()
 	fmt.Println(ui.BoldStyle.Render(l.Title))
+	fmt.Println(ui.CyanStyle.Render(l.URL()))
 	fmt.Println(l.Description)
 	fmt.Println()
 

@@ -114,6 +114,9 @@ func TestListCommand_JSON(t *testing.T) {
 	if _, ok := first["spdx_id"]; !ok {
 		t.Error("JSON entries should have spdx_id field")
 	}
+	if _, ok := first["url"]; !ok {
+		t.Error("JSON entries should have url field")
+	}
 }
 
 func TestInfoCommand(t *testing.T) {
@@ -122,6 +125,9 @@ func TestInfoCommand(t *testing.T) {
 	stdout, _, _ := runCmd(t, "info", "mit")
 	if !strings.Contains(stdout, "MIT License") {
 		t.Errorf("info mit should show MIT License title, got: %s", stdout)
+	}
+	if !strings.Contains(stdout, "choosealicense.com/licenses/mit") {
+		t.Errorf("info mit should show choosealicense.com link, got: %s", stdout)
 	}
 }
 
@@ -146,6 +152,9 @@ func TestInfoCommand_JSON(t *testing.T) {
 	if l["Title"] != "MIT License" {
 		t.Errorf("expected title 'MIT License', got %v", l["Title"])
 	}
+	if l["url"] != "https://choosealicense.com/licenses/mit/" {
+		t.Errorf("expected url field, got %v", l["url"])
+	}
 }
 
 func TestCompareCommand(t *testing.T) {
@@ -167,6 +176,12 @@ func TestCompareCommand(t *testing.T) {
 	if !strings.Contains(stdout, "Yes") {
 		t.Error("compare should include explicit applicability values")
 	}
+	if !strings.Contains(stdout, "choosealicense.com/licenses/mit") {
+		t.Error("compare should show choosealicense.com link for MIT")
+	}
+	if !strings.Contains(stdout, "choosealicense.com/licenses/apache-2.0") {
+		t.Error("compare should show choosealicense.com link for Apache-2.0")
+	}
 }
 
 func TestCompareCommand_ThreeLicenses(t *testing.T) {
@@ -175,6 +190,23 @@ func TestCompareCommand_ThreeLicenses(t *testing.T) {
 	stdout, _, _ := runCmd(t, "compare", "mit", "apache-2.0", "gpl-3.0")
 	if !strings.Contains(stdout, "GPL-3.0") {
 		t.Error("compare should contain GPL-3.0")
+	}
+}
+
+func TestCompareCommand_JSON(t *testing.T) {
+	setupTestEnv(t)
+
+	stdout, _, _ := runCmd(t, "compare", "mit", "apache-2.0", "--json")
+
+	var entries []map[string]any
+	if err := json.Unmarshal([]byte(stdout), &entries); err != nil {
+		t.Fatalf("invalid JSON: %v\nOutput: %s", err, stdout)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("expected 2 entries, got %d", len(entries))
+	}
+	if _, ok := entries[0]["url"]; !ok {
+		t.Error("JSON entries should have url field")
 	}
 }
 
@@ -209,6 +241,9 @@ func TestSearchCommand_JSON(t *testing.T) {
 	if len(entries) == 0 {
 		t.Error("expected results")
 	}
+	if _, ok := entries[0]["url"]; !ok {
+		t.Error("JSON entries should have url field")
+	}
 }
 
 func TestGenerateCommand_Stdout(t *testing.T) {
@@ -232,7 +267,7 @@ func TestGenerateCommand_File(t *testing.T) {
 	tmpDir := t.TempDir()
 	outPath := filepath.Join(tmpDir, "LICENSE")
 
-	_, _, err := runCmd(t, "generate", "mit", "-o", outPath, "--author", "Test", "--year", "2026")
+	_, stderr, err := runCmd(t, "generate", "mit", "-o", outPath, "--author", "Test", "--year", "2026")
 	if err != nil {
 		t.Fatalf("generate command failed: %v", err)
 	}
@@ -243,6 +278,9 @@ func TestGenerateCommand_File(t *testing.T) {
 	}
 	if !strings.Contains(string(data), "MIT License") {
 		t.Error("generated file should contain MIT License text")
+	}
+	if !strings.Contains(stderr, "choosealicense.com/licenses/mit") {
+		t.Errorf("generate stderr should show choosealicense.com link, got: %s", stderr)
 	}
 }
 

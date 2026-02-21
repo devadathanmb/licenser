@@ -21,6 +21,7 @@ var listCmd = &cobra.Command{
 				SPDXID      string `json:"spdx_id"`
 				Title       string `json:"title"`
 				Description string `json:"description"`
+				URL         string `json:"url"`
 			}
 			entries := make([]entry, len(licenses))
 			for i, l := range licenses {
@@ -28,6 +29,7 @@ var listCmd = &cobra.Command{
 					SPDXID:      l.SPDXID,
 					Title:       l.Title,
 					Description: l.Description,
+					URL:         l.URL(),
 				}
 			}
 			return ui.PrintJSON(cmd.OutOrStdout(), entries)

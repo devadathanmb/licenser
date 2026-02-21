@@ -83,6 +83,20 @@ func TestParseLicense_GPL(t *testing.T) {
 	}
 }
 
+func TestLicenseURL(t *testing.T) {
+	l := &License{Filename: "mit"}
+	want := "https://choosealicense.com/licenses/mit/"
+	if got := l.URL(); got != want {
+		t.Errorf("URL() = %q, want %q", got, want)
+	}
+
+	l2 := &License{Filename: "apache-2.0"}
+	want2 := "https://choosealicense.com/licenses/apache-2.0/"
+	if got := l2.URL(); got != want2 {
+		t.Errorf("URL() = %q, want %q", got, want2)
+	}
+}
+
 func TestParseLicense_MissingFrontMatter(t *testing.T) {
 	_, err := ParseLicense("bad", []byte("no front matter here"))
 	if err == nil {

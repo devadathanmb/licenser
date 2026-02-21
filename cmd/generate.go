@@ -66,6 +66,7 @@ var generateCmd = &cobra.Command{
 		}
 
 		fmt.Fprintf(cmd.ErrOrStderr(), "Created %s (%s)\n", output, l.Title)
+		fmt.Fprintf(cmd.ErrOrStderr(), "More info: %s\n", l.URL())
 		return nil
 	},
 }

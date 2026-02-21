@@ -43,6 +43,13 @@ type Rules struct {
 	Limitations []Rule `yaml:"limitations"`
 }
 
+const choosealicenseBaseURL = "https://choosealicense.com/licenses/"
+
+// URL returns the choosealicense.com page URL for this license.
+func (l *License) URL() string {
+	return choosealicenseBaseURL + l.Filename + "/"
+}
+
 var yamlSeparator = []byte("---")
 
 // ParseLicense parses a choosealicense.com .txt file into a License.
