@@ -1,13 +1,18 @@
 BINARY := licenser
 MODULE := github.com/devadathanmb/licenser-cli
 
-.PHONY: build test fmt lint vet clean
+.PHONY: build test test-unit test-integration fmt lint vet clean
 
 build:
 	go build -o $(BINARY) .
 
-test:
-	go test -race ./...
+test: test-unit test-integration
+
+test-unit:
+	go test -race $(shell go list ./... | grep -v '^$(MODULE)$$')
+
+test-integration:
+	go test -race -count=1 -v ./.
 
 fmt:
 	@files="$$(find . -type f -name '*.go' -not -path './vendor/*')"; \
