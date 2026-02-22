@@ -15,11 +15,11 @@ There's an existing CLI ([choosealicense-cli](https://github.com/lord63/chooseal
 
 ## Demo
 
-[![asciicast](https://asciinema.org/a/791880.svg)](https://asciinema.org/a/791880)
+[![asciicast](https://asciinema.org/a/c5hl7KYSFZhb5HUV.svg)](https://asciinema.org/a/c5hl7KYSFZhb5HUV)
 
 ## Install
 
-Requires Go `1.25+`.
+Requires Go `1.25+`
 
 ```bash
 go install github.com/devadathanmb/licenser-cli@latest
@@ -28,7 +28,13 @@ go install github.com/devadathanmb/licenser-cli@latest
 Or build from source:
 
 ```bash
-make build
+# Clone the repository
+git clone https://github.com/devadathanmb/licenser-cli.git
+
+# Navigate and build the project
+cd licenser-cli && make build
+
+# Run the binary
 ./licenser --help
 ```
 
@@ -61,15 +67,15 @@ licenser update
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `list` | List all available licenses |
-| `info <license>` | Show metadata and text for a license |
-| `search` | Filter licenses by permissions / conditions / limitations |
-| `compare <l1> <l2> [l3]` | Side-by-side comparison of 2 or 3 licenses |
-| `generate <license>` | Write a `LICENSE` file with placeholders filled in |
-| `update` | Refresh cached license data |
-| `completion` | Generate shell completion scripts |
+| Command                  | Description                                               |
+| ------------------------ | --------------------------------------------------------- |
+| `list`                   | List all available licenses                               |
+| `info <license>`         | Show metadata and text for a license                      |
+| `search`                 | Filter licenses by permissions / conditions / limitations |
+| `compare <l1> <l2> [l3]` | Side-by-side comparison of 2 or 3 licenses                |
+| `generate <license>`     | Write a `LICENSE` file with placeholders filled in        |
+| `update`                 | Refresh cached license data                               |
+| `completion`             | Generate shell completion scripts                         |
 
 `list`, `info`, `search`, and `compare` support `--json` for scripting.
 
@@ -94,4 +100,4 @@ make lint    # fmt + vet + golangci-lint (if installed)
 
 ---
 
-> Not legal advice. Yes, this repo's own LICENSE was generated using this tool.
+> Not legal advice. And yes, this repo's own LICENSE was generated using this tool.
