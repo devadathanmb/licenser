@@ -38,7 +38,7 @@ go test -run TestInfoCommand ./. # Run a single integration test
 - `internal/license/` — Core domain: data model, parsing, store, placeholder substitution.
 - `internal/cache/` — XDG-compliant cache management, GitHub tarball fetching.
 - `internal/context/` — Auto-detection of author/email/year/project from git config and env vars.
-- `internal/ui/` — Lipgloss styles (green=permissions, yellow=conditions, red=limitations), comparison table renderer, JSON output.
+- `internal/ui/` — Lipgloss styles and Slate & Teal palette, `DefaultHuhTheme`, comparison table renderer, JSON output.
 - `internal/wizard/` — Interactive huh-based form flow with recommendation engine. Only runs in TTY mode.
 
 ## Testing Patterns
@@ -57,5 +57,6 @@ go test -run TestInfoCommand ./. # Run a single integration test
 ## Conventions
 
 - Commands write user-facing output to `cmd.OutOrStdout()`, status/hints to `cmd.ErrOrStderr()` — this keeps `--json` and piped output clean.
+- When performing multiple sequential writes to an `io.Writer`, utilize the `errWriter` proxy pattern (as seen in `cmd/info.go`) to defer error checking to the end, reducing `if err != nil` boilerplate.
 - The `tarballURL` var in `cache/` is overridable via `setTarballURL()` for httptest-based testing.
 - Placeholder substitution handles both MIT-style (`[year]`, `[fullname]`) and Apache-style (`[yyyy]`, `[name of copyright owner]`) variants.

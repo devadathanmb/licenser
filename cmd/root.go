@@ -21,7 +21,7 @@ var rootCmd = &cobra.Command{
 		if !ui.IsTTY() {
 			return cmd.Help()
 		}
-		return wizard.Run(store)
+		return wizard.Run(cmd.OutOrStdout(), store)
 	},
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		// These commands don't need the license store

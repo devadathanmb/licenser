@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/devadathanmb/licenser-cli/internal/license"
@@ -30,133 +31,94 @@ var infoCmd = &cobra.Command{
 			return ui.PrintJSON(cmd.OutOrStdout(), licenseJSON{License: l, URL: l.URL()})
 		}
 
-		w := cmd.OutOrStdout()
-		writeln := func(args ...any) error {
-			_, err := fmt.Fprintln(w, args...)
-			return err
+		type errWriter struct {
+			w   io.Writer
+			err error
 		}
-		writef := func(format string, args ...any) error {
-			_, err := fmt.Fprintf(w, format, args...)
-			return err
+		ew := &errWriter{w: cmd.OutOrStdout()}
+		writeln := func(args ...any) {
+			if ew.err == nil {
+				_, ew.err = fmt.Fprintln(ew.w, args...)
+			}
+		}
+		writef := func(format string, args ...any) {
+			if ew.err == nil {
+				_, ew.err = fmt.Fprintf(ew.w, format, args...)
+			}
 		}
 
 		// Title, SPDX ID, and choosealicense.com link
-		if err := writeln(ui.HeadingStyle.Render(l.Title)); err != nil {
-			return fmt.Errorf("write title: %w", err)
-		}
-		if err := writef("%s %s\n", ui.SecondaryStyle.Render("SPDX:"), ui.AccentStyle.Render(l.SPDXID)); err != nil {
-			return fmt.Errorf("write spdx ID: %w", err)
-		}
-		if err := writeln(ui.LinkStyle.Render(l.URL())); err != nil {
-			return fmt.Errorf("write license URL: %w", err)
-		}
-		if err := writeln(ui.Divider(40)); err != nil {
-			return fmt.Errorf("write divider: %w", err)
-		}
+		writeln(ui.HeadingStyle.Render(l.Title))
+		writef("%s %s\n", ui.SecondaryStyle.Render("SPDX:"), ui.AccentStyle.Render(l.SPDXID))
+		writeln(ui.LinkStyle.Render(l.URL()))
+		writeln(ui.Divider(40))
 
 		// Description
-		if err := writeln(l.Description); err != nil {
-			return fmt.Errorf("write description: %w", err)
-		}
-		if err := writeln(); err != nil {
-			return fmt.Errorf("write spacing: %w", err)
-		}
+		writeln(l.Description)
+		writeln()
 
 		// How to apply
 		if l.How != "" {
-			if err := writeln(ui.HeadingStyle.Render("How to apply")); err != nil {
-				return fmt.Errorf("write how-to heading: %w", err)
-			}
-			if err := writeln(l.How); err != nil {
-				return fmt.Errorf("write how-to text: %w", err)
-			}
-			if err := writeln(); err != nil {
-				return fmt.Errorf("write spacing: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("How to apply"))
+			writeln(l.How)
+			writeln()
 		}
 
 		// Note
 		if l.Note != "" {
-			if err := writeln(ui.HeadingStyle.Render("Note")); err != nil {
-				return fmt.Errorf("write note heading: %w", err)
-			}
-			if err := writeln(l.Note); err != nil {
-				return fmt.Errorf("write note text: %w", err)
-			}
-			if err := writeln(); err != nil {
-				return fmt.Errorf("write spacing: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("Note"))
+			writeln(l.Note)
+			writeln()
 		}
 
 		// Rules
 		if len(l.Permissions) > 0 || len(l.Conditions) > 0 || len(l.Limitations) > 0 {
-			if err := writeln(ui.Divider(40)); err != nil {
-				return fmt.Errorf("write rules divider: %w", err)
-			}
+			writeln(ui.Divider(40))
 		}
 
 		// Permissions
 		if len(l.Permissions) > 0 {
-			if err := writeln(ui.HeadingStyle.Render("Permissions")); err != nil {
-				return fmt.Errorf("write permissions heading: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("Permissions"))
 			for _, tag := range l.Permissions {
 				label := resolveRuleLabel(tag, store.Rules.Permissions)
-				if err := writef("  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label)); err != nil {
-					return fmt.Errorf("write permission %s: %w", tag, err)
-				}
+				writef("  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
 			}
-			if err := writeln(); err != nil {
-				return fmt.Errorf("write spacing: %w", err)
-			}
+			writeln()
 		}
 
 		// Conditions
 		if len(l.Conditions) > 0 {
-			if err := writeln(ui.HeadingStyle.Render("Conditions")); err != nil {
-				return fmt.Errorf("write conditions heading: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("Conditions"))
 			for _, tag := range l.Conditions {
 				label := resolveRuleLabel(tag, store.Rules.Conditions)
-				if err := writef("  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label)); err != nil {
-					return fmt.Errorf("write condition %s: %w", tag, err)
-				}
+				writef("  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
 			}
-			if err := writeln(); err != nil {
-				return fmt.Errorf("write spacing: %w", err)
-			}
+			writeln()
 		}
 
 		// Limitations
 		if len(l.Limitations) > 0 {
-			if err := writeln(ui.HeadingStyle.Render("Limitations")); err != nil {
-				return fmt.Errorf("write limitations heading: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("Limitations"))
 			for _, tag := range l.Limitations {
 				label := resolveRuleLabel(tag, store.Rules.Limitations)
-				if err := writef("  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label)); err != nil {
-					return fmt.Errorf("write limitation %s: %w", tag, err)
-				}
+				writef("  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
 			}
-			if err := writeln(); err != nil {
-				return fmt.Errorf("write spacing: %w", err)
-			}
+			writeln()
 		}
 
 		// Projects using this license
 		if len(l.Using) > 0 {
-			if err := writeln(ui.HeadingStyle.Render("Used by")); err != nil {
-				return fmt.Errorf("write used-by heading: %w", err)
-			}
+			writeln(ui.HeadingStyle.Render("Used by"))
 			parts := make([]string, 0, len(l.Using))
 			for name := range l.Using {
 				parts = append(parts, name)
 			}
-			if err := writef("  %s\n", ui.SecondaryStyle.Render(strings.Join(parts, ", "))); err != nil {
-				return fmt.Errorf("write used-by list: %w", err)
-			}
+			writef("  %s\n", ui.SecondaryStyle.Render(strings.Join(parts, ", ")))
 		}
 
+		if ew.err != nil {
+			return fmt.Errorf("write license info: %w", ew.err)
+		}
 		return nil
 	},
 }

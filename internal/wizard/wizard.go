@@ -2,6 +2,7 @@ package wizard
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -13,7 +14,7 @@ import (
 
 // Run executes the interactive wizard flow.
 // It asks questions, recommends licenses, lets the user pick one, and generates it.
-func Run(store *license.Store) error {
+func Run(w io.Writer, store *license.Store) error {
 	// Step 1: Ask preference questions
 	answers, err := askQuestions()
 	if err != nil {
@@ -30,7 +31,7 @@ func Run(store *license.Store) error {
 	}
 
 	// Step 4: Show license details and confirm
-	printSummary(chosen, store.Rules)
+	printSummary(w, chosen, store.Rules)
 
 	var confirmed bool
 	err = huh.NewForm(
@@ -39,7 +40,7 @@ func Run(store *license.Store) error {
 				Title("Generate this license?").
 				Value(&confirmed),
 		),
-	).WithTheme(ui.HuhTheme()).Run()
+	).WithTheme(ui.DefaultHuhTheme).Run()
 	if err != nil {
 		return err
 	}
@@ -74,7 +75,7 @@ func askQuestions() (Answers, error) {
 				Description("Some licenses include an express grant of patent rights from contributors").
 				Value(&answers.PatentUse),
 		),
-	).WithTheme(ui.HuhTheme()).Run()
+	).WithTheme(ui.DefaultHuhTheme).Run()
 
 	return answers, err
 }
@@ -96,7 +97,7 @@ func pickLicense(recommendations []license.License, store *license.Store) (*lice
 				Options(options...).
 				Value(&choice),
 		),
-	).WithTheme(ui.HuhTheme()).Run()
+	).WithTheme(ui.DefaultHuhTheme).Run()
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +130,7 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 				Height(15).
 				Value(&choice),
 		),
-	).WithTheme(ui.HuhTheme()).Run()
+	).WithTheme(ui.DefaultHuhTheme).Run()
 	if err != nil {
 		return nil, err
 	}
@@ -141,34 +142,34 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 	return l, nil
 }
 
-func printSummary(l *license.License, rules license.Rules) {
-	fmt.Println()
-	fmt.Println(ui.HeadingStyle.Render(l.Title))
-	fmt.Println(ui.LinkStyle.Render(l.URL()))
-	fmt.Println()
-	fmt.Println(ui.SecondaryStyle.Render(l.Description))
-	fmt.Println()
+func printSummary(w io.Writer, l *license.License, rules license.Rules) {
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, ui.HeadingStyle.Render(l.Title))
+	fmt.Fprintln(w, ui.LinkStyle.Render(l.URL()))
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, ui.SecondaryStyle.Render(l.Description))
+	fmt.Fprintln(w)
 
 	if len(l.Permissions) > 0 {
 		for _, tag := range l.Permissions {
 			label := ruleLabelFor(tag, rules.Permissions)
-			fmt.Printf("  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
 		}
-		fmt.Println()
+		fmt.Fprintln(w)
 	}
 	if len(l.Conditions) > 0 {
 		for _, tag := range l.Conditions {
 			label := ruleLabelFor(tag, rules.Conditions)
-			fmt.Printf("  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
 		}
-		fmt.Println()
+		fmt.Fprintln(w)
 	}
 	if len(l.Limitations) > 0 {
 		for _, tag := range l.Limitations {
 			label := ruleLabelFor(tag, rules.Limitations)
-			fmt.Printf("  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
 		}
-		fmt.Println()
+		fmt.Fprintln(w)
 	}
 }
 
@@ -188,7 +189,7 @@ func generateFromWizard(l *license.License) error {
 				Title("Email (optional)").
 				Value(&email),
 		),
-	).WithTheme(ui.HuhTheme()).Run()
+	).WithTheme(ui.DefaultHuhTheme).Run()
 	if err != nil {
 		return err
 	}
@@ -211,7 +212,7 @@ func generateFromWizard(l *license.License) error {
 					Title("LICENSE file already exists. Overwrite?").
 					Value(&overwrite),
 			),
-		).WithTheme(ui.HuhTheme()).Run()
+		).WithTheme(ui.DefaultHuhTheme).Run()
 		if err != nil {
 			return err
 		}

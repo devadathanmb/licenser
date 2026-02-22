@@ -59,11 +59,7 @@ var (
 
 // Divider returns a styled horizontal rule of the given width.
 func Divider(width int) string {
-	var b strings.Builder
-	for range width {
-		b.WriteString("─")
-	}
-	return DividerStyle.Render(b.String())
+	return DividerStyle.Render(strings.Repeat("─", width))
 }
 
 // IsTTY returns true if stdout is a terminal.
@@ -84,8 +80,10 @@ const (
 	buttonPaddingVertical   = 0
 )
 
-// HuhTheme returns a custom huh.Theme using the Slate & Teal palette.
-func HuhTheme() *huh.Theme {
+var DefaultHuhTheme = createHuhTheme()
+
+// createHuhTheme returns a custom huh.Theme using the Slate & Teal palette.
+func createHuhTheme() *huh.Theme {
 	t := huh.ThemeBase()
 
 	button := lipgloss.NewStyle().
