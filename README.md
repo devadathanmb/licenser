@@ -2,6 +2,9 @@
 
 A CLI for choosing and generating software license files. Uses data from [choosealicense.com](https://choosealicense.com).
 
+<img width="1510" height="680" alt="image" src="https://github.com/user-attachments/assets/5d60f0f0-1118-44cf-9146-f6622f9bcd8c" />
+
+
 ## Why
 
 My usual flow was tedious:
