@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/charmbracelet/huh/spinner"
 	"github.com/devadathanmb/licenser-cli/internal/cache"
 	"github.com/devadathanmb/licenser-cli/internal/license"
+	"github.com/devadathanmb/licenser-cli/internal/ui"
 	"github.com/spf13/cobra"
 )
 
@@ -19,10 +21,19 @@ var updateCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Fprintln(os.Stderr, "Fetching latest license data...")
+		var fetchErr error
+		err = spinner.New().
+			Title("Fetching latest license data...").
+			Action(func() {
+				fetchErr = cache.FetchLicenses(cmd.Context(), dir)
+			}).
+			Run()
 
-		if err := cache.FetchLicenses(cmd.Context(), dir); err != nil {
-			return fmt.Errorf("update failed: %w", err)
+		if err != nil {
+			return err
+		}
+		if fetchErr != nil {
+			return fmt.Errorf("update failed: %w", fetchErr)
 		}
 
 		// Load to count
@@ -31,7 +42,9 @@ var updateCmd = &cobra.Command{
 			return fmt.Errorf("parse updated data: %w", err)
 		}
 
-		fmt.Fprintf(os.Stderr, "Updated! %d licenses available.\n", len(s.Licenses))
+		check := ui.PermissionStyle.Render("✓")
+		count := ui.BadgeStyle.Render(fmt.Sprintf("%d", len(s.Licenses)))
+		fmt.Fprintf(os.Stderr, "%s Updated! %s licenses available.\n", check, count)
 		return nil
 	},
 }
