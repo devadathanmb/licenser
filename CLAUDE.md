@@ -61,3 +61,18 @@ go test -run TestInfoCommand ./. # Run a single integration test
 - **ALWAYS run `make lint` after making any code changes to ensure no new linting errors (like unhandled returns) are introduced.**
 - The `tarballURL` var in `cache/` is overridable via `setTarballURL()` for httptest-based testing.
 - Placeholder substitution handles both MIT-style (`[year]`, `[fullname]`) and Apache-style (`[yyyy]`, `[name of copyright owner]`) variants.
+
+## Releasing
+
+The release process is automated using **GoReleaser** and **GitHub Actions** (`.github/workflows/release.yml`).
+
+To create a new release:
+1. Create a git tag starting with `v` (e.g., `git tag v1.0.0`)
+2. Push the tag to GitHub (`git push origin v1.0.0`)
+
+The release workflow will automatically:
+- Run `make test` and `make lint`. The release is aborted if either fails.
+- Cross-compile binaries for Windows, macOS, and Linux (amd64, arm64).
+- Bundle binaries into archives (`.tar.gz` and `.zip`) and generate a `checksums.txt`.
+- Generate a release changelog from git commit history (commits starting with `docs:` or `test:` are excluded).
+- Publish a Draft/Official GitHub Release with attached assets.
