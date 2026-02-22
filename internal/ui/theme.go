@@ -55,6 +55,16 @@ var (
 	BadgeStyle = lipgloss.NewStyle().Bold(true).Foreground(Teal)
 )
 
+// ── Icons ─────────────────────────────────────────────────────────
+
+const (
+	IconCheck  = "✓"
+	IconCross  = "✗"
+	IconBullet = "●"
+	IconDot    = "•"
+	IconArrow  = "▸"
+)
+
 // ── Helpers ───────────────────────────────────────────────────────
 
 // Divider returns a styled horizontal rule of the given width.
@@ -97,15 +107,14 @@ func createHuhTheme() *huh.Theme {
 	t.Focused.NoteTitle = t.Focused.NoteTitle.Foreground(White).Bold(true).MarginBottom(1)
 	t.Focused.Description = t.Focused.Description.Foreground(SlateGray)
 	t.Focused.ErrorIndicator = t.Focused.ErrorIndicator.Foreground(Red)
-	t.Focused.ErrorMessage = t.Focused.ErrorMessage.Foreground(Red)
-	t.Focused.SelectSelector = t.Focused.SelectSelector.Foreground(Teal).SetString("▸ ")
+	t.Focused.SelectSelector = t.Focused.SelectSelector.Foreground(Teal).SetString(IconArrow + " ")
 	t.Focused.NextIndicator = t.Focused.NextIndicator.Foreground(Teal)
 	t.Focused.PrevIndicator = t.Focused.PrevIndicator.Foreground(Teal)
 	t.Focused.Option = t.Focused.Option.Foreground(LightSlate)
-	t.Focused.MultiSelectSelector = t.Focused.MultiSelectSelector.Foreground(Teal).SetString("▸ ")
+	t.Focused.MultiSelectSelector = t.Focused.MultiSelectSelector.Foreground(Teal).SetString(IconArrow + " ")
 	t.Focused.SelectedOption = t.Focused.SelectedOption.Foreground(Green)
-	t.Focused.SelectedPrefix = lipgloss.NewStyle().Foreground(Green).SetString("✓ ")
-	t.Focused.UnselectedPrefix = lipgloss.NewStyle().Foreground(SlateGray).SetString("• ")
+	t.Focused.SelectedPrefix = lipgloss.NewStyle().Foreground(Green).SetString(IconCheck + " ")
+	t.Focused.UnselectedPrefix = lipgloss.NewStyle().Foreground(SlateGray).SetString(IconDot + " ")
 	t.Focused.UnselectedOption = t.Focused.UnselectedOption.Foreground(SlateGray)
 	t.Focused.FocusedButton = button.Foreground(Ink).Background(Teal).Bold(true)
 	t.Focused.BlurredButton = button.Foreground(SlateGray).Background(DeepSlate)

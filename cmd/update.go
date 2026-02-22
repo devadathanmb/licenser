@@ -42,7 +42,7 @@ var updateCmd = &cobra.Command{
 			return fmt.Errorf("parse updated data: %w", err)
 		}
 
-		check := ui.PermissionStyle.Render("✓")
+		check := ui.PermissionStyle.Render(ui.IconCheck)
 		count := ui.BadgeStyle.Render(fmt.Sprintf("%d", len(s.Licenses)))
 		fmt.Fprintf(os.Stderr, "%s Updated! %s licenses available.\n", check, count)
 		return nil

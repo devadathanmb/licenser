@@ -81,7 +81,7 @@ var infoCmd = &cobra.Command{
 			writeln(ui.HeadingStyle.Render("Permissions"))
 			for _, tag := range l.Permissions {
 				label := resolveRuleLabel(tag, store.Rules.Permissions)
-				writef("  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
+				writef("  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
 			}
 			writeln()
 		}
@@ -91,7 +91,7 @@ var infoCmd = &cobra.Command{
 			writeln(ui.HeadingStyle.Render("Conditions"))
 			for _, tag := range l.Conditions {
 				label := resolveRuleLabel(tag, store.Rules.Conditions)
-				writef("  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
+				writef("  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
 			}
 			writeln()
 		}
@@ -101,7 +101,7 @@ var infoCmd = &cobra.Command{
 			writeln(ui.HeadingStyle.Render("Limitations"))
 			for _, tag := range l.Limitations {
 				label := resolveRuleLabel(tag, store.Rules.Limitations)
-				writef("  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
+				writef("  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
 			}
 			writeln()
 		}

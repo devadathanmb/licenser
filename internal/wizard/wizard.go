@@ -153,21 +153,21 @@ func printSummary(w io.Writer, l *license.License, rules license.Rules) {
 	if len(l.Permissions) > 0 {
 		for _, tag := range l.Permissions {
 			label := ruleLabelFor(tag, rules.Permissions)
-			fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
 		}
 		fmt.Fprintln(w)
 	}
 	if len(l.Conditions) > 0 {
 		for _, tag := range l.Conditions {
 			label := ruleLabelFor(tag, rules.Conditions)
-			fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
 		}
 		fmt.Fprintln(w)
 	}
 	if len(l.Limitations) > 0 {
 		for _, tag := range l.Limitations {
 			label := ruleLabelFor(tag, rules.Limitations)
-			fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
+			fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
 		}
 		fmt.Fprintln(w)
 	}
