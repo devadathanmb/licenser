@@ -58,5 +58,6 @@ go test -run TestInfoCommand ./. # Run a single integration test
 
 - Commands write user-facing output to `cmd.OutOrStdout()`, status/hints to `cmd.ErrOrStderr()` — this keeps `--json` and piped output clean.
 - When performing multiple sequential writes to an `io.Writer`, utilize the `errWriter` proxy pattern (as seen in `cmd/info.go`) to defer error checking to the end, reducing `if err != nil` boilerplate.
+- **ALWAYS run `make lint` after making any code changes to ensure no new linting errors (like unhandled returns) are introduced.**
 - The `tarballURL` var in `cache/` is overridable via `setTarballURL()` for httptest-based testing.
 - Placeholder substitution handles both MIT-style (`[year]`, `[fullname]`) and Apache-style (`[yyyy]`, `[name of copyright owner]`) variants.
