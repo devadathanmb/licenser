@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/devadathanmb/licenser-cli/internal/ui"
+	"github.com/devadathanmb/licenser/internal/ui"
 	"github.com/spf13/cobra"
 )
 

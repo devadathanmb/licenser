@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/devadathanmb/licenser-cli/internal/license"
+	"github.com/devadathanmb/licenser/internal/license"
 )
 
 func loadTestStore(t *testing.T) *license.Store {

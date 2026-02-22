@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/huh"
-	appctx "github.com/devadathanmb/licenser-cli/internal/context"
-	"github.com/devadathanmb/licenser-cli/internal/license"
-	"github.com/devadathanmb/licenser-cli/internal/ui"
+	appctx "github.com/devadathanmb/licenser/internal/context"
+	"github.com/devadathanmb/licenser/internal/license"
+	"github.com/devadathanmb/licenser/internal/ui"
 )
 
 // Run executes the interactive wizard flow.

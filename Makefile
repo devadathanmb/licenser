@@ -1,5 +1,5 @@
 BINARY := licenser
-MODULE := github.com/devadathanmb/licenser-cli
+MODULE := github.com/devadathanmb/licenser
 
 .PHONY: build test test-unit test-integration fmt lint vet clean
 

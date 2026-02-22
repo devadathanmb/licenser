@@ -25,17 +25,17 @@ There's an existing CLI ([choosealicense-cli](https://github.com/lord63/chooseal
 Requires Go `1.25+`
 
 ```bash
-go install github.com/devadathanmb/licenser-cli@latest
+go install github.com/devadathanmb/licenser@latest
 ```
 
 Or build from source:
 
 ```bash
 # Clone the repository
-git clone https://github.com/devadathanmb/licenser-cli.git
+git clone https://github.com/devadathanmb/licenser.git
 
 # Navigate and build the project
-cd licenser-cli && make build
+cd licenser && make build
 
 # Run the binary
 ./licenser --help

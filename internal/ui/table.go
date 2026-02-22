@@ -5,7 +5,7 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/lipgloss/table"
-	"github.com/devadathanmb/licenser-cli/internal/license"
+	"github.com/devadathanmb/licenser/internal/license"
 )
 
 const appliesText = "Yes"

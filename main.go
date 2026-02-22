@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/devadathanmb/licenser-cli/cmd"
+	"github.com/devadathanmb/licenser/cmd"
 )
 
 func main() {

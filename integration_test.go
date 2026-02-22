@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/devadathanmb/licenser-cli/cmd"
-	"github.com/devadathanmb/licenser-cli/internal/cache"
+	"github.com/devadathanmb/licenser/cmd"
+	"github.com/devadathanmb/licenser/internal/cache"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )

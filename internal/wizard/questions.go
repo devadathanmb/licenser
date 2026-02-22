@@ -1,6 +1,6 @@
 package wizard
 
-import "github.com/devadathanmb/licenser-cli/internal/license"
+import "github.com/devadathanmb/licenser/internal/license"
 
 // Answers holds the user's responses to the wizard questions.
 type Answers struct {

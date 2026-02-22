@@ -1,4 +1,4 @@
-module github.com/devadathanmb/licenser-cli
+module github.com/devadathanmb/licenser
 
 go 1.25.0
 
