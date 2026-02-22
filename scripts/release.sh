@@ -3,11 +3,10 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/release.sh <version> [--watch]
+Usage: scripts/release.sh <version>
 
 Examples:
   scripts/release.sh v1.0.1
-  scripts/release.sh v1.1.0 --watch
 
 Notes:
   - Must be run from a clean git working tree on branch 'main'.
@@ -21,22 +20,12 @@ if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
   exit 0
 fi
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
+if [[ $# -ne 1 ]]; then
   usage
   exit 1
 fi
 
 version="$1"
-watch="false"
-
-if [[ $# -eq 2 ]]; then
-  if [[ "$2" != "--watch" ]]; then
-    echo "Error: unknown option '$2'"
-    usage
-    exit 1
-  fi
-  watch="true"
-fi
 
 if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]]; then
   echo "Error: version must look like vMAJOR.MINOR.PATCH (example: v1.2.3)"
@@ -85,20 +74,3 @@ echo "Pushing tag $version to origin..."
 git push origin "$version"
 
 echo "Release workflow triggered for $version"
-
-if [[ "$watch" == "true" ]]; then
-  if ! command -v gh >/dev/null 2>&1; then
-    echo "Warning: gh CLI not found; cannot watch workflow"
-    exit 0
-  fi
-
-  run_id="$({ gh run list --workflow Release --limit 30 --json databaseId,headBranch,event --jq ".[] | select(.headBranch == \"$version\" and .event == \"push\") | .databaseId" || true; } | head -n 1)"
-
-  if [[ -z "$run_id" ]]; then
-    echo "Warning: could not find Release workflow run for tag $version"
-    exit 0
-  fi
-
-  echo "Watching Release workflow run $run_id..."
-  gh run watch "$run_id" --exit-status
-fi

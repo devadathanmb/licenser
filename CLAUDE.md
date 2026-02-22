@@ -70,14 +70,12 @@ Use the helper script to create releases safely:
 
 ```bash
 scripts/release.sh v1.0.0
-scripts/release.sh v1.0.0 --watch  # optional: wait for workflow completion
 ```
 
 The script will:
 - Verify you are on `main` with a clean working tree.
 - Run `make test` and `make lint`.
 - Create an annotated `v*` tag and push it to GitHub.
-- Optionally watch the `Release` workflow via `gh` CLI.
 
 Manual fallback:
 1. Create a git tag starting with `v` (e.g., `git tag -a v1.0.0 -m "v1.0.0"`).
