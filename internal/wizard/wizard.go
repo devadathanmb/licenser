@@ -95,7 +95,7 @@ func pickLicense(recommendations []license.License, store *license.Store) (*lice
 		huh.NewGroup(
 			huh.NewSelect[string]().
 				Title("Recommended licenses").
-				Description("Based on your answers, we recommend:").
+				Description("Based on your answers, we recommend:\n").
 				Options(options...).
 				Value(&choice),
 		),
