@@ -31,7 +31,9 @@ func Run(w io.Writer, store *license.Store) error {
 	}
 
 	// Step 4: Show license details and confirm
-	printSummary(w, chosen, store.Rules)
+	if err := printSummary(w, chosen, store.Rules); err != nil {
+		return err
+	}
 
 	var confirmed bool
 	err = huh.NewForm(
@@ -142,35 +144,53 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 	return l, nil
 }
 
-func printSummary(w io.Writer, l *license.License, rules license.Rules) {
-	_, _ = fmt.Fprintln(w)
-	_, _ = fmt.Fprintln(w, ui.HeadingStyle.Render(l.Title))
-	_, _ = fmt.Fprintln(w, ui.LinkStyle.Render(l.URL()))
-	_, _ = fmt.Fprintln(w)
-	_, _ = fmt.Fprintln(w, ui.SecondaryStyle.Render(l.Description))
-	_, _ = fmt.Fprintln(w)
+func printSummary(w io.Writer, l *license.License, rules license.Rules) error {
+	type errWriter struct {
+		w   io.Writer
+		err error
+	}
+	ew := &errWriter{w: w}
+	writeln := func(args ...any) {
+		if ew.err == nil {
+			_, ew.err = fmt.Fprintln(ew.w, args...)
+		}
+	}
+	writef := func(format string, args ...any) {
+		if ew.err == nil {
+			_, ew.err = fmt.Fprintf(ew.w, format, args...)
+		}
+	}
+
+	writeln()
+	writeln(ui.HeadingStyle.Render(l.Title))
+	writeln(ui.LinkStyle.Render(l.URL()))
+	writeln()
+	writeln(ui.SecondaryStyle.Render(l.Description))
+	writeln()
 
 	if len(l.Permissions) > 0 {
 		for _, tag := range l.Permissions {
 			label := ruleLabelFor(tag, rules.Permissions)
-			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
+			writef("  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
 		}
-		_, _ = fmt.Fprintln(w)
+		writeln()
 	}
 	if len(l.Conditions) > 0 {
 		for _, tag := range l.Conditions {
 			label := ruleLabelFor(tag, rules.Conditions)
-			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
+			writef("  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
 		}
-		_, _ = fmt.Fprintln(w)
+		writeln()
 	}
 	if len(l.Limitations) > 0 {
 		for _, tag := range l.Limitations {
 			label := ruleLabelFor(tag, rules.Limitations)
-			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
+			writef("  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
 		}
-		_, _ = fmt.Fprintln(w)
+		writeln()
 	}
+
+	return ew.err
 }
 
 func generateFromWizard(l *license.License) error {
