@@ -143,33 +143,33 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 }
 
 func printSummary(w io.Writer, l *license.License, rules license.Rules) {
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, ui.HeadingStyle.Render(l.Title))
-	fmt.Fprintln(w, ui.LinkStyle.Render(l.URL()))
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, ui.SecondaryStyle.Render(l.Description))
-	fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, ui.HeadingStyle.Render(l.Title))
+	_, _ = fmt.Fprintln(w, ui.LinkStyle.Render(l.URL()))
+	_, _ = fmt.Fprintln(w)
+	_, _ = fmt.Fprintln(w, ui.SecondaryStyle.Render(l.Description))
+	_, _ = fmt.Fprintln(w)
 
 	if len(l.Permissions) > 0 {
 		for _, tag := range l.Permissions {
 			label := ruleLabelFor(tag, rules.Permissions)
-			fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
+			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render(ui.IconCheck), ui.PermissionStyle.Render(label))
 		}
-		fmt.Fprintln(w)
+		_, _ = fmt.Fprintln(w)
 	}
 	if len(l.Conditions) > 0 {
 		for _, tag := range l.Conditions {
 			label := ruleLabelFor(tag, rules.Conditions)
-			fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
+			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render(ui.IconBullet), ui.ConditionStyle.Render(label))
 		}
-		fmt.Fprintln(w)
+		_, _ = fmt.Fprintln(w)
 	}
 	if len(l.Limitations) > 0 {
 		for _, tag := range l.Limitations {
 			label := ruleLabelFor(tag, rules.Limitations)
-			fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
+			_, _ = fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render(ui.IconCross), ui.LimitationStyle.Render(label))
 		}
-		fmt.Fprintln(w)
+		_, _ = fmt.Fprintln(w)
 	}
 }
 
