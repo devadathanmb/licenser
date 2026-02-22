@@ -38,8 +38,8 @@ var listCmd = &cobra.Command{
 		w := cmd.OutOrStdout()
 		for _, l := range licenses {
 			fmt.Fprintf(w, "%-20s %s\n",
-				ui.BoldStyle.Render(l.SPDXID),
-				ui.FaintStyle.Render(l.Description),
+				ui.HeadingStyle.Render(l.SPDXID),
+				ui.SecondaryStyle.Render(l.Description),
 			)
 		}
 		return nil

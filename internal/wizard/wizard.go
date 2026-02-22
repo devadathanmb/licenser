@@ -39,7 +39,7 @@ func Run(store *license.Store) error {
 				Title("Generate this license?").
 				Value(&confirmed),
 		),
-	).Run()
+	).WithTheme(ui.HuhTheme()).Run()
 	if err != nil {
 		return err
 	}
@@ -74,7 +74,7 @@ func askQuestions() (Answers, error) {
 				Description("Some licenses include an express grant of patent rights from contributors").
 				Value(&answers.PatentUse),
 		),
-	).Run()
+	).WithTheme(ui.HuhTheme()).Run()
 
 	return answers, err
 }
@@ -96,7 +96,7 @@ func pickLicense(recommendations []license.License, store *license.Store) (*lice
 				Options(options...).
 				Value(&choice),
 		),
-	).Run()
+	).WithTheme(ui.HuhTheme()).Run()
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 				Height(15).
 				Value(&choice),
 		),
-	).Run()
+	).WithTheme(ui.HuhTheme()).Run()
 	if err != nil {
 		return nil, err
 	}
@@ -143,9 +143,10 @@ func browseLicenses(store *license.Store) (*license.License, error) {
 
 func printSummary(l *license.License, rules license.Rules) {
 	fmt.Println()
-	fmt.Println(ui.BoldStyle.Render(l.Title))
-	fmt.Println(ui.CyanStyle.Render(l.URL()))
-	fmt.Println(l.Description)
+	fmt.Println(ui.HeadingStyle.Render(l.Title))
+	fmt.Println(ui.LinkStyle.Render(l.URL()))
+	fmt.Println()
+	fmt.Println(ui.SecondaryStyle.Render(l.Description))
 	fmt.Println()
 
 	if len(l.Permissions) > 0 {
@@ -153,20 +154,22 @@ func printSummary(l *license.License, rules license.Rules) {
 			label := ruleLabelFor(tag, rules.Permissions)
 			fmt.Printf("  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
 		}
+		fmt.Println()
 	}
 	if len(l.Conditions) > 0 {
 		for _, tag := range l.Conditions {
 			label := ruleLabelFor(tag, rules.Conditions)
 			fmt.Printf("  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
 		}
+		fmt.Println()
 	}
 	if len(l.Limitations) > 0 {
 		for _, tag := range l.Limitations {
 			label := ruleLabelFor(tag, rules.Limitations)
 			fmt.Printf("  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
 		}
+		fmt.Println()
 	}
-	fmt.Println()
 }
 
 func generateFromWizard(l *license.License) error {
@@ -185,7 +188,7 @@ func generateFromWizard(l *license.License) error {
 				Title("Email (optional)").
 				Value(&email),
 		),
-	).Run()
+	).WithTheme(ui.HuhTheme()).Run()
 	if err != nil {
 		return err
 	}
@@ -208,7 +211,7 @@ func generateFromWizard(l *license.License) error {
 					Title("LICENSE file already exists. Overwrite?").
 					Value(&overwrite),
 			),
-		).Run()
+		).WithTheme(ui.HuhTheme()).Run()
 		if err != nil {
 			return err
 		}

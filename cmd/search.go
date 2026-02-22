@@ -47,11 +47,11 @@ var searchCmd = &cobra.Command{
 		}
 
 		w := cmd.OutOrStdout()
-		fmt.Fprintf(w, "Found %d license(s):\n\n", len(results))
+		fmt.Fprintf(w, "%s\n\n", ui.BadgeStyle.Render(fmt.Sprintf("Found %d license(s)", len(results))))
 		for _, l := range results {
 			fmt.Fprintf(w, "%-20s %s\n",
-				ui.BoldStyle.Render(l.SPDXID),
-				ui.FaintStyle.Render(l.Description),
+				ui.HeadingStyle.Render(l.SPDXID),
+				ui.SecondaryStyle.Render(l.Description),
 			)
 		}
 		return nil

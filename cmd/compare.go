@@ -41,7 +41,7 @@ var compareCmd = &cobra.Command{
 		w := cmd.OutOrStdout()
 		fmt.Fprintln(w, ui.RenderComparisonTable(licenses, store.Rules))
 		for _, l := range licenses {
-			fmt.Fprintf(w, "%s: %s\n", ui.BoldStyle.Render(l.SPDXID), ui.CyanStyle.Render(l.URL()))
+			fmt.Fprintf(w, "%s: %s\n", ui.HeadingStyle.Render(l.SPDXID), ui.LinkStyle.Render(l.URL()))
 		}
 		return nil
 	},

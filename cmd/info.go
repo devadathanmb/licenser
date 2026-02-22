@@ -33,10 +33,10 @@ var infoCmd = &cobra.Command{
 		w := cmd.OutOrStdout()
 
 		// Title, SPDX ID, and choosealicense.com link
-		fmt.Fprintln(w, ui.BoldStyle.Render(l.Title))
-		fmt.Fprintf(w, "SPDX: %s\n", ui.CyanStyle.Render(l.SPDXID))
-		fmt.Fprintln(w, ui.CyanStyle.Render(l.URL()))
-		fmt.Fprintln(w)
+		fmt.Fprintln(w, ui.HeadingStyle.Render(l.Title))
+		fmt.Fprintf(w, "%s %s\n", ui.SecondaryStyle.Render("SPDX:"), ui.AccentStyle.Render(l.SPDXID))
+		fmt.Fprintln(w, ui.LinkStyle.Render(l.URL()))
+		fmt.Fprintln(w, ui.Divider(40))
 
 		// Description
 		fmt.Fprintln(w, l.Description)
@@ -44,21 +44,26 @@ var infoCmd = &cobra.Command{
 
 		// How to apply
 		if l.How != "" {
-			fmt.Fprintln(w, ui.BoldStyle.Render("How to apply:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("How to apply"))
 			fmt.Fprintln(w, l.How)
 			fmt.Fprintln(w)
 		}
 
 		// Note
 		if l.Note != "" {
-			fmt.Fprintln(w, ui.BoldStyle.Render("Note:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("Note"))
 			fmt.Fprintln(w, l.Note)
 			fmt.Fprintln(w)
 		}
 
+		// Rules
+		if len(l.Permissions) > 0 || len(l.Conditions) > 0 || len(l.Limitations) > 0 {
+			fmt.Fprintln(w, ui.Divider(40))
+		}
+
 		// Permissions
 		if len(l.Permissions) > 0 {
-			fmt.Fprintln(w, ui.BoldStyle.Render("Permissions:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("Permissions"))
 			for _, tag := range l.Permissions {
 				label := resolveRuleLabel(tag, store.Rules.Permissions)
 				fmt.Fprintf(w, "  %s %s\n", ui.PermissionStyle.Render("✓"), ui.PermissionStyle.Render(label))
@@ -68,7 +73,7 @@ var infoCmd = &cobra.Command{
 
 		// Conditions
 		if len(l.Conditions) > 0 {
-			fmt.Fprintln(w, ui.BoldStyle.Render("Conditions:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("Conditions"))
 			for _, tag := range l.Conditions {
 				label := resolveRuleLabel(tag, store.Rules.Conditions)
 				fmt.Fprintf(w, "  %s %s\n", ui.ConditionStyle.Render("●"), ui.ConditionStyle.Render(label))
@@ -78,7 +83,7 @@ var infoCmd = &cobra.Command{
 
 		// Limitations
 		if len(l.Limitations) > 0 {
-			fmt.Fprintln(w, ui.BoldStyle.Render("Limitations:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("Limitations"))
 			for _, tag := range l.Limitations {
 				label := resolveRuleLabel(tag, store.Rules.Limitations)
 				fmt.Fprintf(w, "  %s %s\n", ui.LimitationStyle.Render("✗"), ui.LimitationStyle.Render(label))
@@ -88,12 +93,12 @@ var infoCmd = &cobra.Command{
 
 		// Projects using this license
 		if len(l.Using) > 0 {
-			fmt.Fprintln(w, ui.BoldStyle.Render("Used by:"))
+			fmt.Fprintln(w, ui.HeadingStyle.Render("Used by"))
 			parts := make([]string, 0, len(l.Using))
 			for name := range l.Using {
 				parts = append(parts, name)
 			}
-			fmt.Fprintf(w, "  %s\n", strings.Join(parts, ", "))
+			fmt.Fprintf(w, "  %s\n", ui.SecondaryStyle.Render(strings.Join(parts, ", ")))
 		}
 
 		return nil

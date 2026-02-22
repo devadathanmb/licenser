@@ -39,20 +39,20 @@ func RenderComparisonTable(licenses []license.License, rules license.Rules) stri
 
 	t := table.New().
 		Border(lipgloss.RoundedBorder()).
-		BorderStyle(lipgloss.NewStyle().Foreground(Gray)).
+		BorderStyle(lipgloss.NewStyle().Foreground(DarkSlate)).
 		Headers(headers...).
 		Rows(rows...).
 		StyleFunc(func(row, col int) lipgloss.Style {
 			base := lipgloss.NewStyle().PaddingLeft(1).PaddingRight(1)
 
 			if row == table.HeaderRow {
-				return base.Bold(true).Foreground(Cyan)
+				return base.Bold(true).Foreground(Teal)
 			}
 
 			// row >= 0 is guaranteed after the HeaderRow early return above.
 
 			if isSectionSeparatorRow(rows[row]) {
-				return base.Foreground(Gray).Faint(true)
+				return base.Foreground(SlateGray).Faint(true)
 			}
 
 			section := sectionForRow(rows, row)
@@ -130,11 +130,11 @@ func colorForSection(section string) lipgloss.Color {
 	case "Permissions":
 		return Green
 	case "Conditions":
-		return Yellow
+		return Amber
 	case "Limitations":
 		return Red
 	default:
-		return Gray
+		return SlateGray
 	}
 }
 
