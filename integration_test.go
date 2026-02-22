@@ -75,7 +75,9 @@ func resetFlags(c *cobra.Command) {
 		// For slice types, DefValue is "[]" which doesn't parse well
 		// Reset by setting the underlying value directly
 		if ss, ok := f.Value.(pflag.SliceValue); ok {
-			ss.Replace(nil)
+			if err := ss.Replace(nil); err != nil {
+				_ = f.Value.Set(f.DefValue)
+			}
 		} else {
 			_ = f.Value.Set(f.DefValue)
 		}
@@ -291,7 +293,9 @@ func TestGenerateCommand_OverwriteForce(t *testing.T) {
 	outPath := filepath.Join(tmpDir, "LICENSE")
 
 	// Create existing file
-	os.WriteFile(outPath, []byte("old content"), 0o644)
+	if err := os.WriteFile(outPath, []byte("old content"), 0o644); err != nil {
+		t.Fatalf("setup existing file: %v", err)
+	}
 
 	_, _, err := runCmd(t, "generate", "mit", "-o", outPath, "--force", "--author", "Test", "--year", "2026")
 	if err != nil {
@@ -315,7 +319,9 @@ func TestGenerateCommand_ExistingNoForce(t *testing.T) {
 
 	tmpDir := t.TempDir()
 	outPath := filepath.Join(tmpDir, "LICENSE")
-	os.WriteFile(outPath, []byte("old"), 0o644)
+	if err := os.WriteFile(outPath, []byte("old"), 0o644); err != nil {
+		t.Fatalf("setup existing file: %v", err)
+	}
 
 	// In non-TTY (test env), should return error
 	_, _, err := runCmd(t, "generate", "mit", "-o", outPath, "--author", "Test")

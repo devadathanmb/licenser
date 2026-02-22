@@ -101,7 +101,7 @@ func IsStale(dir string) bool {
 }
 
 // FetchLicenses downloads license data from the GitHub choosealicense.com repo.
-func FetchLicenses(ctx context.Context, dir string) error {
+func FetchLicenses(ctx context.Context, dir string) (err error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return fmt.Errorf("create cache dir: %w", err)
 	}
@@ -115,7 +115,11 @@ func FetchLicenses(ctx context.Context, dir string) error {
 	if err != nil {
 		return fmt.Errorf("fetch licenses: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if cerr := resp.Body.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("close response body: %w", cerr)
+		}
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("fetch licenses: HTTP %d", resp.StatusCode)
@@ -156,12 +160,16 @@ func hasData(dir string) bool {
 	return false
 }
 
-func extractTarball(r io.Reader, dir string) error {
+func extractTarball(r io.Reader, dir string) (err error) {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return fmt.Errorf("gzip reader: %w", err)
 	}
-	defer gz.Close()
+	defer func() {
+		if cerr := gz.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("close gzip reader: %w", cerr)
+		}
+	}()
 
 	tr := tar.NewReader(gz)
 	for {

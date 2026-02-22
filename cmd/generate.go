@@ -36,9 +36,13 @@ var generateCmd = &cobra.Command{
 		stdoutFlag, _ := cmd.Flags().GetBool("stdout")
 		if stdoutFlag {
 			w := cmd.OutOrStdout()
-			fmt.Fprint(w, body)
+			if _, err := fmt.Fprint(w, body); err != nil {
+				return fmt.Errorf("write license body: %w", err)
+			}
 			if !strings.HasSuffix(body, "\n") {
-				fmt.Fprintln(w)
+				if _, err := fmt.Fprintln(w); err != nil {
+					return fmt.Errorf("write trailing newline: %w", err)
+				}
 			}
 			return nil
 		}
@@ -51,12 +55,16 @@ var generateCmd = &cobra.Command{
 			if !ui.IsTTY() {
 				return fmt.Errorf("%s already exists. Use --force to overwrite", output)
 			}
-			fmt.Fprintf(cmd.ErrOrStderr(), "%s already exists. Overwrite? [y/N] ", output)
+			if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "%s already exists. Overwrite? [y/N] ", output); err != nil {
+				return fmt.Errorf("write overwrite prompt: %w", err)
+			}
 			reader := bufio.NewReader(os.Stdin)
 			answer, _ := reader.ReadString('\n')
 			answer = strings.TrimSpace(strings.ToLower(answer))
 			if answer != "y" && answer != "yes" {
-				fmt.Fprintln(cmd.ErrOrStderr(), "Aborted.")
+				if _, err := fmt.Fprintln(cmd.ErrOrStderr(), "Aborted."); err != nil {
+					return fmt.Errorf("write abort message: %w", err)
+				}
 				return nil
 			}
 		}
@@ -65,8 +73,12 @@ var generateCmd = &cobra.Command{
 			return fmt.Errorf("write %s: %w", output, err)
 		}
 
-		fmt.Fprintf(cmd.ErrOrStderr(), "Created %s (%s)\n", output, l.Title)
-		fmt.Fprintf(cmd.ErrOrStderr(), "More info: %s\n", l.URL())
+		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "Created %s (%s)\n", output, l.Title); err != nil {
+			return fmt.Errorf("write creation message: %w", err)
+		}
+		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "More info: %s\n", l.URL()); err != nil {
+			return fmt.Errorf("write metadata message: %w", err)
+		}
 		return nil
 	},
 }

@@ -39,9 +39,13 @@ var compareCmd = &cobra.Command{
 		}
 
 		w := cmd.OutOrStdout()
-		fmt.Fprintln(w, ui.RenderComparisonTable(licenses, store.Rules))
+		if _, err := fmt.Fprintln(w, ui.RenderComparisonTable(licenses, store.Rules)); err != nil {
+			return fmt.Errorf("write comparison table: %w", err)
+		}
 		for _, l := range licenses {
-			fmt.Fprintf(w, "%s: %s\n", ui.HeadingStyle.Render(l.SPDXID), ui.LinkStyle.Render(l.URL()))
+			if _, err := fmt.Fprintf(w, "%s: %s\n", ui.HeadingStyle.Render(l.SPDXID), ui.LinkStyle.Render(l.URL())); err != nil {
+				return fmt.Errorf("write license URL for %s: %w", l.SPDXID, err)
+			}
 		}
 		return nil
 	},

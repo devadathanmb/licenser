@@ -37,10 +37,12 @@ var listCmd = &cobra.Command{
 
 		w := cmd.OutOrStdout()
 		for _, l := range licenses {
-			fmt.Fprintf(w, "%-20s %s\n",
+			if _, err := fmt.Fprintf(w, "%-20s %s\n",
 				ui.HeadingStyle.Render(l.SPDXID),
 				ui.SecondaryStyle.Render(l.Description),
-			)
+			); err != nil {
+				return fmt.Errorf("write license row for %s: %w", l.SPDXID, err)
+			}
 		}
 		return nil
 	},

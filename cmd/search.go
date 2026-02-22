@@ -22,7 +22,9 @@ var searchCmd = &cobra.Command{
 		results := store.Search(permits, requires, forbids, noRequires)
 
 		if len(results) == 0 {
-			fmt.Fprintln(cmd.ErrOrStderr(), "No licenses match your criteria.")
+			if _, err := fmt.Fprintln(cmd.ErrOrStderr(), "No licenses match your criteria."); err != nil {
+				return fmt.Errorf("write empty-result message: %w", err)
+			}
 			return nil
 		}
 
@@ -47,12 +49,16 @@ var searchCmd = &cobra.Command{
 		}
 
 		w := cmd.OutOrStdout()
-		fmt.Fprintf(w, "%s\n\n", ui.BadgeStyle.Render(fmt.Sprintf("Found %d license(s)", len(results))))
+		if _, err := fmt.Fprintf(w, "%s\n\n", ui.BadgeStyle.Render(fmt.Sprintf("Found %d license(s)", len(results)))); err != nil {
+			return fmt.Errorf("write search summary: %w", err)
+		}
 		for _, l := range results {
-			fmt.Fprintf(w, "%-20s %s\n",
+			if _, err := fmt.Fprintf(w, "%-20s %s\n",
 				ui.HeadingStyle.Render(l.SPDXID),
 				ui.SecondaryStyle.Render(l.Description),
-			)
+			); err != nil {
+				return fmt.Errorf("write search row for %s: %w", l.SPDXID, err)
+			}
 		}
 		return nil
 	},

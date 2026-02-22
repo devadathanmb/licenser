@@ -49,7 +49,9 @@ func TestIsStale_Fresh(t *testing.T) {
 	dir := t.TempDir()
 	m := meta{FetchedAt: time.Now()}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(dir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(dir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 
 	if IsStale(dir) {
 		t.Error("expected not stale when recently fetched")
@@ -60,7 +62,9 @@ func TestIsStale_Old(t *testing.T) {
 	dir := t.TempDir()
 	m := meta{FetchedAt: time.Now().Add(-31 * 24 * time.Hour)}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(dir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(dir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 
 	if !IsStale(dir) {
 		t.Error("expected stale when fetched > 30 days ago")
@@ -71,7 +75,9 @@ func TestFetchLicenses(t *testing.T) {
 	tarball := buildTestTarball(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/gzip")
-		w.Write(tarball)
+		if _, err := w.Write(tarball); err != nil {
+			t.Fatalf("write response tarball: %v", err)
+		}
 	}))
 	defer srv.Close()
 
@@ -128,10 +134,14 @@ func TestEnsureData_UsesExistingFreshCache(t *testing.T) {
 	dir := t.TempDir()
 
 	// Set up a "fresh" cache
-	os.WriteFile(filepath.Join(dir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644); err != nil {
+		t.Fatalf("write test license: %v", err)
+	}
 	m := meta{FetchedAt: time.Now()}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(dir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(dir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 
 	t.Setenv("XDG_DATA_HOME", filepath.Join(dir, "xdg"))
 	// Since XDG is set to a different path, EnsureData won't find the cache.
@@ -146,9 +156,15 @@ func TestEnsureData_UsesExistingFreshCache(t *testing.T) {
 
 func TestLicenseCount(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "mit.txt"), []byte("x"), 0o644)
-	os.WriteFile(filepath.Join(dir, "apache-2.0.txt"), []byte("x"), 0o644)
-	os.WriteFile(filepath.Join(dir, "rules.yml"), []byte("x"), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "mit.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write test file: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "apache-2.0.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write test file: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "rules.yml"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write test file: %v", err)
+	}
 
 	count := LicenseCount(dir)
 	if count != 2 {
@@ -160,12 +176,18 @@ func TestEnsureData_FreshCache(t *testing.T) {
 	// Point XDG_DATA_HOME at a temp dir with pre-populated data
 	tmpDir := t.TempDir()
 	licenserDir := filepath.Join(tmpDir, AppDataDirName)
-	os.MkdirAll(licenserDir, 0o755)
+	if err := os.MkdirAll(licenserDir, 0o755); err != nil {
+		t.Fatalf("create cache dir: %v", err)
+	}
 
-	os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644); err != nil {
+		t.Fatalf("write test license: %v", err)
+	}
 	m := meta{FetchedAt: time.Now()}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 
 	t.Setenv("XDG_DATA_HOME", tmpDir)
 
@@ -182,12 +204,18 @@ func TestEnsureData_StaleWithFetchFailure(t *testing.T) {
 	// Pre-populate stale data, point to a bad URL → should fall back to stale data
 	tmpDir := t.TempDir()
 	licenserDir := filepath.Join(tmpDir, AppDataDirName)
-	os.MkdirAll(licenserDir, 0o755)
+	if err := os.MkdirAll(licenserDir, 0o755); err != nil {
+		t.Fatalf("create cache dir: %v", err)
+	}
 
-	os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, "mit.txt"), []byte("---\ntitle: MIT\n---\nbody"), 0o644); err != nil {
+		t.Fatalf("write test license: %v", err)
+	}
 	m := meta{FetchedAt: time.Now().Add(-31 * 24 * time.Hour)}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 
 	t.Setenv("XDG_DATA_HOME", tmpDir)
 
@@ -231,13 +259,19 @@ func TestEnsureData_NoCacheAndFetchFailure(t *testing.T) {
 func TestEnsureData_StaleTriggersRefresh(t *testing.T) {
 	tmpDir := t.TempDir()
 	licenserDir := filepath.Join(tmpDir, AppDataDirName)
-	os.MkdirAll(licenserDir, 0o755)
+	if err := os.MkdirAll(licenserDir, 0o755); err != nil {
+		t.Fatalf("create cache dir: %v", err)
+	}
 
 	// Write stale meta + old data
-	os.WriteFile(filepath.Join(licenserDir, "old.txt"), []byte("---\ntitle: Old\n---\nold"), 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, "old.txt"), []byte("---\ntitle: Old\n---\nold"), 0o644); err != nil {
+		t.Fatalf("write old license: %v", err)
+	}
 	m := meta{FetchedAt: time.Now().Add(-31 * 24 * time.Hour)}
 	data, _ := json.Marshal(m)
-	os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644)
+	if err := os.WriteFile(filepath.Join(licenserDir, metaFile), data, 0o644); err != nil {
+		t.Fatalf("write stale meta file: %v", err)
+	}
 
 	t.Setenv("XDG_DATA_HOME", tmpDir)
 
@@ -245,7 +279,9 @@ func TestEnsureData_StaleTriggersRefresh(t *testing.T) {
 	tarball := buildTestTarball(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/gzip")
-		w.Write(tarball)
+		if _, err := w.Write(tarball); err != nil {
+			t.Fatalf("write response tarball: %v", err)
+		}
 	}))
 	defer srv.Close()
 	origURL := tarballURL
@@ -283,8 +319,12 @@ func TestHasData_NonExistentDir(t *testing.T) {
 
 func TestHasData_OnlyNonTxtFiles(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "rules.yml"), []byte("x"), 0o644)
-	os.WriteFile(filepath.Join(dir, metaFile), []byte("x"), 0o644)
+	if err := os.WriteFile(filepath.Join(dir, "rules.yml"), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write rules file: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, metaFile), []byte("x"), 0o644); err != nil {
+		t.Fatalf("write meta file: %v", err)
+	}
 	if hasData(dir) {
 		t.Error("expected no data when only non-.txt files exist")
 	}
@@ -354,8 +394,12 @@ func buildTestTarball(t *testing.T) []byte {
 	rulesContent := []byte("permissions:\n- tag: commercial-use\n  label: Commercial use\n  description: May be used commercially\n")
 	addTarFile(t, tw, "github-choosealicense-abc123/_data/rules.yml", rulesContent)
 
-	tw.Close()
-	gw.Close()
+	if err := tw.Close(); err != nil {
+		t.Fatalf("close tar writer: %v", err)
+	}
+	if err := gw.Close(); err != nil {
+		t.Fatalf("close gzip writer: %v", err)
+	}
 	return buf.Bytes()
 }
 
