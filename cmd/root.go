@@ -11,12 +11,16 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Version is set at build time via ldflags.
+var Version = "dev"
+
 var store *license.Store
 
 var rootCmd = &cobra.Command{
-	Use:   "licenser",
-	Short: "A CLI tool for choosing and generating software licenses",
-	Long:  "A fast, interactive CLI tool that helps developers choose and generate software licenses for their projects.",
+	Use:     "licenser",
+	Short:   "A CLI tool for choosing and generating software licenses",
+	Long:    "A fast, interactive CLI tool that helps developers choose and generate software licenses for their projects.",
+	Version: Version,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if !ui.IsTTY() {
 			return cmd.Help()

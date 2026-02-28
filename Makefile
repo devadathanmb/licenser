@@ -1,10 +1,12 @@
 BINARY := licenser
 MODULE := github.com/devadathanmb/licenser
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+LDFLAGS := -s -w -X $(MODULE)/cmd.Version=$(VERSION)
 
 .PHONY: build test test-unit test-integration fmt lint vet clean
 
 build:
-	go build -o $(BINARY) .
+	go build -ldflags "$(LDFLAGS)" -o $(BINARY) .
 
 test: test-unit test-integration
 

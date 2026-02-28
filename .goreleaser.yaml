@@ -8,6 +8,8 @@ builds:
     binary: licenser
     env:
       - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X github.com/devadathanmb/licenser/cmd.Version={{.Version}}
     goos:
       - linux
       - darwin
